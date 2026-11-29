@@ -1049,6 +1049,32 @@
     @keyframes fireflyDrift { from { transform: translate(0, 0); } to { transform: translate(14px, -10px); } }
     @keyframes fireflyBlink { 0%, 100% { opacity: 0.15; } 50% { opacity: 1; } }
 
+    /* ================= TATA LETAK: ANIMASI TIDAK TERTUTUP & TIDAK TERPOTONG ================= */
+    .sky-top { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 16px; align-items: center; }
+    @media (min-width: 900px) { .sky-top { grid-template-columns: minmax(280px, 0.8fr) 1.5fr; gap: 26px; } }
+    .sky-top .sky-overlay { position: static; left: auto; top: auto; margin: 0; padding: 0; background: none; border: 0; backdrop-filter: none; -webkit-backdrop-filter: none; z-index: auto; }
+    .sky-top .sky-overlay .wx-icon.big { width: 84px; height: 84px; }
+    .sky-top .sky-overlay .wx-temp { font-size: clamp(2.6rem, 6vw, 3.6rem); }
+    .sky-top .wx-grid-main { margin-top: 0; }
+    .sky-stage { margin-top: 18px; }
+
+    /* Tombol perbesar */
+    .sky-expand { position: absolute; z-index: 4; right: 14px; top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
+      background: color-mix(in srgb, var(--panel-grad-2) 75%, transparent); border: 1px solid var(--panel-border); color: var(--text-body); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+
+    /* Mode layar penuh: seluruh adegan tampil utuh dan besar (juga fallback bila Fullscreen API tak tersedia) */
+    #sec-sky.sky-expanded { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transform: none !important; animation: none !important; }
+    body.sky-lock { overflow: hidden; }
+    .sky-stage.stage-full { position: fixed; inset: 0; z-index: 96; margin: 0; width: 100vw; height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; background-color: var(--bg-body); }
+    .sky-stage.stage-full .sun-svg { width: 100%; height: auto; max-height: 100dvh; }
+    .sun-card.phase-day .sky-stage.stage-full { background-image: linear-gradient(180deg, rgba(255, 184, 77, 0.22), transparent 70%); }
+    .sun-card.phase-dusk .sky-stage.stage-full { background-image: linear-gradient(180deg, rgba(255, 110, 90, 0.26), rgba(120, 90, 200, 0.12) 55%, transparent 85%); }
+    .sun-card.phase-night .sky-stage.stage-full { background-image: linear-gradient(180deg, rgba(50, 70, 170, 0.4), transparent 80%); }
+
+    /* Layar sangat sempit: tidak ada elemen yang meluap ke samping */
+    #telemetryChart { max-width: 100%; }
+    #aiChatInput { min-width: 0; }
+
     @media (prefers-reduced-motion: reduce) { .intro, .scroll-bar { display: none !important; } }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1301,6 +1327,23 @@
         </div>
       </div>
 
+      <div class="sky-top">
+      <div class="sky-overlay">
+        <svg class="wx-icon big" viewBox="0 0 24 24" aria-hidden="true"><use id="wxIcon" href="#i-cloud"></use></svg>
+        <div>
+          <div class="wx-temp"><span id="wxTemp">--</span><small id="wxUnit">&deg;C</small></div>
+          <div id="wxCond" class="wx-cond">Memuat...</div>
+          <div id="wxFeels" class="wx-sub"></div>
+        </div>
+      <div class="wx-grid wx-grid-main">
+        <div class="wx-tile"><span>Kelembapan</span><b id="wxHum">--</b></div>
+        <div class="wx-tile"><span>Angin</span><b id="wxWind">--</b></div>
+        <div class="wx-tile"><span>Tutupan awan</span><b id="wxCloud">--</b></div>
+        <div class="wx-tile"><span>Curah hujan</span><b id="wxRain">--</b></div>
+        <div class="wx-tile"><span>Indeks UV</span><b id="wxUv">--</b></div>
+        <div class="wx-tile"><span>Radiasi surya</span><b id="wxRad">--</b></div>
+      </div>
+      </div>
       <div class="sky-stage w-clear" id="skyStage">
       <svg class="sun-svg" viewBox="0 0 800 215" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Langit: posisi matahari, bulan, dan kondisi cuaca">
         <defs>
@@ -1359,13 +1402,9 @@
         <g id="hzLamps"></g>
       </svg>
       <canvas id="skyFx" aria-hidden="true"></canvas>
-      <div class="sky-overlay">
-        <svg class="wx-icon big" viewBox="0 0 24 24" aria-hidden="true"><use id="wxIcon" href="#i-cloud"></use></svg>
-        <div>
-          <div class="wx-temp"><span id="wxTemp">--</span><small id="wxUnit">&deg;C</small></div>
-          <div id="wxCond" class="wx-cond">Memuat...</div>
-          <div id="wxFeels" class="wx-sub"></div>
-        </div>
+      <button type="button" class="sky-expand" id="skyExpand" onclick="toggleSkyFull()" aria-label="Perbesar animasi">
+        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="skyExpandText">Perbesar</span>
+      </button>
       </div>
       </div>
       <div class="sun-stats">
@@ -1373,14 +1412,6 @@
         <div class="sun-stat"><span>Puncak</span><b id="sunNoon">--:--</b></div>
         <div class="sun-stat"><span>Terbenam</span><b id="sunSet">--:--</b></div>
         <div class="sun-stat"><span>Lama siang</span><b id="sunLen">--</b></div>
-      </div>
-      <div class="wx-grid wx-grid-main">
-        <div class="wx-tile"><span>Kelembapan</span><b id="wxHum">--</b></div>
-        <div class="wx-tile"><span>Angin</span><b id="wxWind">--</b></div>
-        <div class="wx-tile"><span>Tutupan awan</span><b id="wxCloud">--</b></div>
-        <div class="wx-tile"><span>Curah hujan</span><b id="wxRain">--</b></div>
-        <div class="wx-tile"><span>Indeks UV</span><b id="wxUv">--</b></div>
-        <div class="wx-tile"><span>Radiasi surya</span><b id="wxRad">--</b></div>
       </div>
       <div class="wx-solar">
         <div class="wx-solar-top"><span>Potensi tenaga surya sekarang</span><b id="wxSolarLbl">--</b></div>
@@ -4867,6 +4898,36 @@ async function pickGroqModel() {
       }
       document.addEventListener('visibilitychange', () => { if (!document.hidden) skyKick(); });
     }
+
+    // ================= ANIMASI LAYAR PENUH (agar utuh & besar di HP) =================
+    function setSkyFull(on) {
+      const st = document.getElementById('skyStage'), card = document.getElementById('sec-sky');
+      if (!st || !card) return;
+      st.classList.toggle('stage-full', on);
+      card.classList.toggle('sky-expanded', on);
+      document.body.classList.toggle('sky-lock', on);
+      document.getElementById('skyExpandText').textContent = on ? 'Tutup' : 'Perbesar';
+      setTimeout(() => { skyResize(); skyKick(); }, 80);
+    }
+
+    function toggleSkyFull() {
+      const st = document.getElementById('skyStage');
+      const on = !st.classList.contains('stage-full');
+      setSkyFull(on);
+      try {
+        if (on && st.requestFullscreen) st.requestFullscreen().catch(() => {});
+        else if (!on && document.fullscreenElement) document.exitFullscreen();
+      } catch (e) {}
+    }
+
+    document.addEventListener('fullscreenchange', () => {
+      const st = document.getElementById('skyStage');
+      if (st && !document.fullscreenElement && st.classList.contains('stage-full')) setSkyFull(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      const st = document.getElementById('skyStage');
+      if (e.key === 'Escape' && st && st.classList.contains('stage-full')) setSkyFull(false);
+    });
 
     // ================= PENJADWALAN & TIMER MUNDUR =================
     function switchSchedTab(tab) {
