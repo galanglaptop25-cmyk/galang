@@ -1059,33 +1059,38 @@
     .sky-stage { margin-top: 18px; }
 
     /* Tombol perbesar */
-    .sky-expand { position: absolute; z-index: 4; right: 14px; top: 12px; display: inline-flex; align-items: center; gap: 6px; padding: 7px 12px; border-radius: 999px; font-size: 12px; font-weight: 700; cursor: pointer;
-      background: color-mix(in srgb, var(--panel-grad-2) 75%, transparent); border: 1px solid var(--panel-border); color: var(--text-body); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
 
     /* Mode layar penuh: seluruh adegan tampil utuh dan besar (juga fallback bila Fullscreen API tak tersedia) */
-    #sec-sky.sky-expanded { backdrop-filter: none !important; -webkit-backdrop-filter: none !important; transform: none !important; animation: none !important; }
-    body.sky-lock { overflow: hidden; }
-    #sec-sky .sky-stage.stage-full { position: fixed; inset: 0; z-index: 96; margin: 0; width: 100vw; height: 100vh; height: 100dvh; display: flex; align-items: center; justify-content: center; background-color: var(--bg-body); }
-    #sec-sky .sky-stage.stage-full .sun-svg { width: 100%; height: auto; max-height: 100dvh; }
-    #sec-sky.phase-day .sky-stage.stage-full { background-image: linear-gradient(180deg, rgba(255, 184, 77, 0.22), transparent 70%); }
-    #sec-sky.phase-dusk .sky-stage.stage-full { background-image: linear-gradient(180deg, rgba(255, 110, 90, 0.26), rgba(120, 90, 200, 0.12) 55%, transparent 85%); }
-    #sec-sky.phase-night .sky-stage.stage-full { background-image: linear-gradient(180deg, rgba(50, 70, 170, 0.4), transparent 80%); }
 
     /* Layar sangat sempit: tidak ada elemen yang meluap ke samping */
     #telemetryChart { max-width: 100%; }
     #aiChatInput { min-width: 0; }
 
-    .sky-hint { display: none; }
-    @media (orientation: portrait) and (max-width: 700px) {
-      #sec-sky .sky-stage.stage-full .sky-hint { display: block; position: absolute; left: 16px; right: 16px; bottom: 22px; z-index: 5; text-align: center; font-size: 12.5px; font-weight: 600; color: var(--text-body);
-        padding: 9px 14px; border-radius: 12px; background: color-mix(in srgb, var(--panel-grad-2) 80%, transparent); border: 1px solid var(--panel-border); }
-    }
-    #sec-sky .sky-stage.stage-full .sky-expand { top: max(14px, env(safe-area-inset-top)); right: 14px; z-index: 6; }
 
     .ground-ext { fill: var(--hill-f); transition: fill 1.5s ease; }
     /* Layar penuh: langit & tanah meluas sampai tepi layar, elemen melayang disembunyikan */
-    #sec-sky .sky-stage.stage-full .sun-svg { overflow: visible; }
-    body.sky-lock .sidebar, body.sky-lock .to-top, body.sky-lock .toast-host, body.sky-lock .scroll-bar, body.sky-lock .net-banner { display: none !important; }
+
+    /* ================= ANIMASI = LATAR KARTU CUACA; KOTAK TEKS TRANSPARAN ================= */
+    #sec-sky .sky-hero { position: relative; overflow: hidden; margin: -20px -22px 18px; padding: 20px 22px 0; background-color: transparent; }
+    @media (min-width: 640px) { #sec-sky .sky-hero { margin: -26px -30px 22px; padding: 26px 30px 0; } }
+    #sec-sky .sky-stage { position: absolute; inset: 0; z-index: 0; margin: 0; width: auto; overflow: hidden; isolation: isolate; }
+    #sec-sky .sky-stage .sun-svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; margin: 0; max-height: none; overflow: visible; }
+    #sec-sky .sky-content { position: relative; z-index: 3; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4); }
+    #sec-sky .sky-spacer { width: 100%; aspect-ratio: 800 / 215; pointer-events: none; }
+    html[data-theme="light"] #sec-sky .sky-content { text-shadow: 0 1px 8px rgba(255, 255, 255, 0.7); }
+
+    /* Langit tiap fase ikut mengisi seluruh area atas kartu */
+    #sec-sky.phase-day .sky-hero { background-image: linear-gradient(180deg, rgba(255, 184, 77, 0.22), transparent 85%); }
+    #sec-sky.phase-dusk .sky-hero { background-image: linear-gradient(180deg, rgba(255, 110, 90, 0.28), rgba(120, 90, 200, 0.14) 55%, transparent 90%); }
+    #sec-sky.phase-night .sky-hero { background-image: linear-gradient(180deg, rgba(50, 70, 170, 0.42), rgba(30, 45, 110, 0.15) 70%, transparent 95%); }
+
+    /* Kotak-kotak di dalam area animasi dibuat transparan */
+    #sec-sky .sky-hero .wx-tile, #sec-sky .sky-hero .sun-stat { background: transparent; border-color: rgba(255, 255, 255, 0.16); }
+    #sec-sky .sky-hero .wx-btn, #sec-sky .sky-hero .sun-toggle { background: transparent; border-color: rgba(255, 255, 255, 0.24); }
+    html[data-theme="light"] #sec-sky .sky-hero .wx-tile, html[data-theme="light"] #sec-sky .sky-hero .sun-stat { border-color: rgba(0, 0, 0, 0.14); }
+    html[data-theme="light"] #sec-sky .sky-hero .wx-btn, html[data-theme="light"] #sec-sky .sky-hero .sun-toggle { border-color: rgba(0, 0, 0, 0.2); }
+    #sec-sky .sky-hero .wx-settings { background: color-mix(in srgb, var(--panel-grad-2) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
+    #sec-sky .sky-hero .sky-overlay { background: none; border: 0; }
 
     @media (prefers-reduced-motion: reduce) { .intro, .scroll-bar { display: none !important; } }
 
@@ -1313,6 +1318,72 @@
         <symbol id="i-fog" viewBox="0 0 24 24"><path d="M4 9h16M6 13h12M4 17h16"/></symbol>
         <symbol id="i-snow" viewBox="0 0 24 24"><path d="M7 15h10a4 4 0 0 0 .6-7.95A5.5 5.5 0 0 0 7.1 6.1 4.5 4.5 0 0 0 7 15z"/><path d="M8 19v.01M12 21v.01M16 19v.01" stroke-width="2.6"/></symbol>
       </svg>
+      <div class="sky-hero" id="skyHero">
+      <div class="sky-stage w-clear" id="skyStage">
+      <svg class="sun-svg" viewBox="0 0 800 215" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Langit: posisi matahari, bulan, dan kondisi cuaca">
+        <defs>
+          <radialGradient id="gSun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff7cf"/><stop offset="0.5" stop-color="#ffc54d"/><stop offset="1" stop-color="#ff9a1f"/></radialGradient>
+          <radialGradient id="gGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc54d" stop-opacity="0.6"/><stop offset="1" stop-color="#ffc54d" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gMoonGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#c8d6ff" stop-opacity="0.5"/><stop offset="1" stop-color="#c8d6ff" stop-opacity="0"/></radialGradient>
+          <radialGradient id="gLamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd36b" stop-opacity="0.85"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
+          <linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb06a" stop-opacity="0"/><stop offset="1" stop-color="#ffb06a" stop-opacity="0.45"/></linearGradient>
+          <linearGradient id="gFog" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe6ee" stop-opacity="0"/><stop offset="0.5" stop-color="#dfe6ee" stop-opacity="0.55"/><stop offset="1" stop-color="#dfe6ee" stop-opacity="0"/></linearGradient>
+          <linearGradient id="gDeck" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="130"><stop offset="0" style="stop-color: var(--wx-cloud-fill)" stop-opacity="0.95"/><stop offset="0.6" style="stop-color: var(--wx-cloud-fill)" stop-opacity="0.55"/><stop offset="1" style="stop-color: var(--wx-cloud-fill)" stop-opacity="0"/></linearGradient>
+          <radialGradient id="gFogR" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#dfe6ee" stop-opacity="0.6"/><stop offset="1" stop-color="#dfe6ee" stop-opacity="0"/></radialGradient>
+          <clipPath id="rmClip"><rect width="47" height="30"/></clipPath>
+          <linearGradient id="gPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b86c7"/><stop offset="1" stop-color="#1b3556"/></linearGradient>
+        </defs>
+        <g id="stars"></g>
+        <g class="shoot"><line x1="0" y1="0" x2="-52" y2="20"></line></g>
+        <rect class="deck" x="-600" y="-900" width="2000" height="1030" fill="url(#gDeck)"></rect>
+        <g class="clouds">
+          <g class="cw" transform="translate(0,62)"><g class="cloud" style="animation-duration: 86s; animation-delay: -30s"><ellipse cx="0" cy="0" rx="38" ry="10"></ellipse><ellipse cx="-18" cy="-6" rx="20" ry="10"></ellipse><ellipse cx="16" cy="-9" rx="24" ry="12"></ellipse></g></g>
+          <g class="cw" transform="translate(0,112)"><g class="cloud" style="animation-duration: 120s; animation-delay: -75s"><ellipse cx="0" cy="0" rx="46" ry="11"></ellipse><ellipse cx="-22" cy="-7" rx="22" ry="11"></ellipse><ellipse cx="20" cy="-10" rx="28" ry="13"></ellipse></g></g>
+          <g class="cw" transform="translate(0,34)"><g class="cloud" style="animation-duration: 100s; animation-delay: -10s"><ellipse cx="0" cy="0" rx="30" ry="8"></ellipse><ellipse cx="-14" cy="-5" rx="16" ry="8"></ellipse><ellipse cx="12" cy="-7" rx="19" ry="9"></ellipse></g></g>
+          <g class="cw" transform="translate(0,90)"><g class="cloud" style="animation-duration: 140s; animation-delay: -50s"><ellipse cx="0" cy="0" rx="52" ry="12"></ellipse><ellipse cx="-24" cy="-8" rx="24" ry="12"></ellipse><ellipse cx="22" cy="-11" rx="30" ry="14"></ellipse></g></g>
+          <g class="cw" transform="translate(0,142)"><g class="cloud" style="animation-duration: 110s; animation-delay: -95s"><ellipse cx="0" cy="0" rx="58" ry="12"></ellipse><ellipse cx="-26" cy="-8" rx="26" ry="12"></ellipse><ellipse cx="24" cy="-11" rx="32" ry="14"></ellipse></g></g>
+          <g class="cw" transform="translate(0,16)"><g class="cloud" style="animation-duration: 95s; animation-delay: -60s"><ellipse cx="0" cy="0" rx="60" ry="13"></ellipse><ellipse cx="-28" cy="-8" rx="28" ry="13"></ellipse><ellipse cx="26" cy="-11" rx="34" ry="15"></ellipse></g></g>
+          <g class="cw" transform="translate(0,-40)"><g class="cloud" style="animation-duration: 118s; animation-delay: -40s"><ellipse cx="0" cy="0" rx="50" ry="12"></ellipse><ellipse cx="-24" cy="-8" rx="24" ry="12"></ellipse><ellipse cx="22" cy="-11" rx="30" ry="14"></ellipse></g></g>
+          <g class="cw" transform="translate(0,-120)"><g class="cloud" style="animation-duration: 150s; animation-delay: -90s"><ellipse cx="0" cy="0" rx="56" ry="12"></ellipse><ellipse cx="-24" cy="-8" rx="24" ry="12"></ellipse><ellipse cx="22" cy="-11" rx="30" ry="14"></ellipse></g></g>
+          <g class="cw" transform="translate(0,-200)"><g class="cloud" style="animation-duration: 130s; animation-delay: -20s"><ellipse cx="0" cy="0" rx="52" ry="12"></ellipse><ellipse cx="-24" cy="-8" rx="24" ry="12"></ellipse><ellipse cx="22" cy="-11" rx="30" ry="14"></ellipse></g></g>
+          <g class="cw" transform="translate(0,-290)"><g class="cloud" style="animation-duration: 160s; animation-delay: -70s"><ellipse cx="0" cy="0" rx="58" ry="12"></ellipse><ellipse cx="-24" cy="-8" rx="24" ry="12"></ellipse><ellipse cx="22" cy="-11" rx="30" ry="14"></ellipse></g></g>
+        </g>
+        <rect x="0" y="140" width="800" height="62" fill="url(#gHaze)" class="haze"></rect>
+        <path d="M60 200 Q400 -40 740 200" pathLength="1" class="sun-arc"></path>
+        <path id="arcDone" d="M60 200 Q400 -40 740 200" pathLength="1" class="sun-arc-done" style="stroke-dasharray: 0 1"></path>
+        <g id="sunDot" class="sun-dot">
+          <g class="sun-inner">
+            <circle r="56" class="sun-glow"></circle>
+            <g class="sun-rays" id="sunRays"></g>
+            <circle r="15" class="sun-core"></circle>
+            <circle r="20" class="sun-ring"></circle>
+          </g>
+        </g>
+        <g id="moonDot" class="sun-dot" style="opacity: 0">
+          <circle r="42" fill="url(#gMoonGlow)"></circle>
+          <circle r="12" class="moon-dark"></circle>
+          <path id="moonLit" class="moon-lit" d=""></path>
+          <circle cx="-3" cy="-3" r="2.2" class="crater"></circle><circle cx="4" cy="3" r="1.6" class="crater"></circle><circle cx="-1" cy="6" r="1.2" class="crater"></circle>
+        </g>
+        <g id="skyLife"></g>
+        <g class="fog">
+          <ellipse class="fog-band" cx="300" cy="150" rx="520" ry="26" fill="url(#gFogR)" style="animation-duration: 38s"></ellipse>
+          <ellipse class="fog-band" cx="520" cy="176" rx="560" ry="30" fill="url(#gFogR)" style="animation-duration: 52s; animation-delay: -20s"></ellipse>
+          <ellipse class="fog-band" cx="200" cy="118" rx="480" ry="24" fill="url(#gFogR)" style="animation-duration: 64s; animation-delay: -35s"></ellipse>
+          <ellipse class="fog-band" cx="620" cy="132" rx="500" ry="22" fill="url(#gFogR)" style="animation-duration: 46s; animation-delay: -12s"></ellipse>
+        </g>
+        <path class="mtn" d="M0 172 L60 142 L120 162 L190 130 L260 160 L330 138 L420 168 L500 134 L580 162 L660 140 L740 166 L800 150 L800 215 L0 215 Z"></path>
+        <path class="hill hill-b" d="M0 200 L0 184 C80 166 160 190 260 180 S420 158 520 178 S700 190 800 170 L800 215 L0 215 Z"></path>
+        <g id="hzPanels"></g>
+        <path class="hill hill-f" d="M0 200 L0 196 C120 184 220 200 340 193 S560 182 680 194 S760 196 800 190 L800 215 L0 215 Z"></path>
+        <rect class="ground-ext" x="-600" y="214" width="2000" height="900"></rect>
+        <g id="frontLife"></g>
+        <g class="heat" id="heatWaves"></g>
+        <g id="hzLamps"></g>
+      </svg>
+      <canvas id="skyFx" aria-hidden="true"></canvas>
+      </div>
+      <div class="sky-content">
       <div class="wx-head">
         <div>
           <h2 class="font-hud font-bold text-[11px] sm:text-xs tracking-wider" style="color: var(--text-primary)">CUACA &amp; MATAHARI</h2>
@@ -1357,75 +1428,14 @@
         <div class="wx-tile"><span>Radiasi surya</span><b id="wxRad">--</b></div>
       </div>
       </div>
-      <div class="sky-stage w-clear" id="skyStage">
-      <svg class="sun-svg" viewBox="0 0 800 215" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Langit: posisi matahari, bulan, dan kondisi cuaca">
-        <defs>
-          <radialGradient id="gSun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff7cf"/><stop offset="0.5" stop-color="#ffc54d"/><stop offset="1" stop-color="#ff9a1f"/></radialGradient>
-          <radialGradient id="gGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc54d" stop-opacity="0.6"/><stop offset="1" stop-color="#ffc54d" stop-opacity="0"/></radialGradient>
-          <radialGradient id="gMoonGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#c8d6ff" stop-opacity="0.5"/><stop offset="1" stop-color="#c8d6ff" stop-opacity="0"/></radialGradient>
-          <radialGradient id="gLamp" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffd36b" stop-opacity="0.85"/><stop offset="1" stop-color="#ffd36b" stop-opacity="0"/></radialGradient>
-          <linearGradient id="gHaze" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffb06a" stop-opacity="0"/><stop offset="1" stop-color="#ffb06a" stop-opacity="0.45"/></linearGradient>
-          <linearGradient id="gFog" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#dfe6ee" stop-opacity="0"/><stop offset="0.5" stop-color="#dfe6ee" stop-opacity="0.55"/><stop offset="1" stop-color="#dfe6ee" stop-opacity="0"/></linearGradient>
-          <linearGradient id="gDeck" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="130"><stop offset="0" style="stop-color: var(--wx-cloud-fill)" stop-opacity="0.95"/><stop offset="0.6" style="stop-color: var(--wx-cloud-fill)" stop-opacity="0.55"/><stop offset="1" style="stop-color: var(--wx-cloud-fill)" stop-opacity="0"/></linearGradient>
-          <radialGradient id="gFogR" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#dfe6ee" stop-opacity="0.6"/><stop offset="1" stop-color="#dfe6ee" stop-opacity="0"/></radialGradient>
-          <clipPath id="rmClip"><rect width="47" height="30"/></clipPath>
-          <linearGradient id="gPanel" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4b86c7"/><stop offset="1" stop-color="#1b3556"/></linearGradient>
-        </defs>
-        <g id="stars"></g>
-        <g class="shoot"><line x1="0" y1="0" x2="-52" y2="20"></line></g>
-        <rect class="deck" x="-600" y="-900" width="2000" height="1030" fill="url(#gDeck)"></rect>
-        <g class="clouds">
-          <g class="cw" transform="translate(0,62)"><g class="cloud" style="animation-duration: 86s; animation-delay: -30s"><ellipse cx="0" cy="0" rx="38" ry="10"></ellipse><ellipse cx="-18" cy="-6" rx="20" ry="10"></ellipse><ellipse cx="16" cy="-9" rx="24" ry="12"></ellipse></g></g>
-          <g class="cw" transform="translate(0,112)"><g class="cloud" style="animation-duration: 120s; animation-delay: -75s"><ellipse cx="0" cy="0" rx="46" ry="11"></ellipse><ellipse cx="-22" cy="-7" rx="22" ry="11"></ellipse><ellipse cx="20" cy="-10" rx="28" ry="13"></ellipse></g></g>
-          <g class="cw" transform="translate(0,34)"><g class="cloud" style="animation-duration: 100s; animation-delay: -10s"><ellipse cx="0" cy="0" rx="30" ry="8"></ellipse><ellipse cx="-14" cy="-5" rx="16" ry="8"></ellipse><ellipse cx="12" cy="-7" rx="19" ry="9"></ellipse></g></g>
-          <g class="cw" transform="translate(0,90)"><g class="cloud" style="animation-duration: 140s; animation-delay: -50s"><ellipse cx="0" cy="0" rx="52" ry="12"></ellipse><ellipse cx="-24" cy="-8" rx="24" ry="12"></ellipse><ellipse cx="22" cy="-11" rx="30" ry="14"></ellipse></g></g>
-          <g class="cw" transform="translate(0,142)"><g class="cloud" style="animation-duration: 110s; animation-delay: -95s"><ellipse cx="0" cy="0" rx="58" ry="12"></ellipse><ellipse cx="-26" cy="-8" rx="26" ry="12"></ellipse><ellipse cx="24" cy="-11" rx="32" ry="14"></ellipse></g></g>
-          <g class="cw" transform="translate(0,16)"><g class="cloud" style="animation-duration: 95s; animation-delay: -60s"><ellipse cx="0" cy="0" rx="60" ry="13"></ellipse><ellipse cx="-28" cy="-8" rx="28" ry="13"></ellipse><ellipse cx="26" cy="-11" rx="34" ry="15"></ellipse></g></g>
-        </g>
-        <rect x="0" y="140" width="800" height="62" fill="url(#gHaze)" class="haze"></rect>
-        <path d="M60 200 Q400 -40 740 200" pathLength="1" class="sun-arc"></path>
-        <path id="arcDone" d="M60 200 Q400 -40 740 200" pathLength="1" class="sun-arc-done" style="stroke-dasharray: 0 1"></path>
-        <g id="sunDot" class="sun-dot">
-          <g class="sun-inner">
-            <circle r="56" class="sun-glow"></circle>
-            <g class="sun-rays" id="sunRays"></g>
-            <circle r="15" class="sun-core"></circle>
-            <circle r="20" class="sun-ring"></circle>
-          </g>
-        </g>
-        <g id="moonDot" class="sun-dot" style="opacity: 0">
-          <circle r="42" fill="url(#gMoonGlow)"></circle>
-          <circle r="12" class="moon-dark"></circle>
-          <path id="moonLit" class="moon-lit" d=""></path>
-          <circle cx="-3" cy="-3" r="2.2" class="crater"></circle><circle cx="4" cy="3" r="1.6" class="crater"></circle><circle cx="-1" cy="6" r="1.2" class="crater"></circle>
-        </g>
-        <g id="skyLife"></g>
-        <g class="fog">
-          <ellipse class="fog-band" cx="300" cy="150" rx="520" ry="26" fill="url(#gFogR)" style="animation-duration: 38s"></ellipse>
-          <ellipse class="fog-band" cx="520" cy="176" rx="560" ry="30" fill="url(#gFogR)" style="animation-duration: 52s; animation-delay: -20s"></ellipse>
-          <ellipse class="fog-band" cx="200" cy="118" rx="480" ry="24" fill="url(#gFogR)" style="animation-duration: 64s; animation-delay: -35s"></ellipse>
-          <ellipse class="fog-band" cx="620" cy="132" rx="500" ry="22" fill="url(#gFogR)" style="animation-duration: 46s; animation-delay: -12s"></ellipse>
-        </g>
-        <path class="mtn" d="M0 172 L60 142 L120 162 L190 130 L260 160 L330 138 L420 168 L500 134 L580 162 L660 140 L740 166 L800 150 L800 215 L0 215 Z"></path>
-        <path class="hill hill-b" d="M0 200 L0 184 C80 166 160 190 260 180 S420 158 520 178 S700 190 800 170 L800 215 L0 215 Z"></path>
-        <g id="hzPanels"></g>
-        <path class="hill hill-f" d="M0 200 L0 196 C120 184 220 200 340 193 S560 182 680 194 S760 196 800 190 L800 215 L0 215 Z"></path>
-        <rect class="ground-ext" x="-600" y="214" width="2000" height="900"></rect>
-        <g id="frontLife"></g>
-        <g class="heat" id="heatWaves"></g>
-        <g id="hzLamps"></g>
-      </svg>
-      <canvas id="skyFx" aria-hidden="true"></canvas>
-      <div class="sky-hint">Putar HP ke mode lanskap agar animasi tampil lebih besar.</div>
-      <button type="button" class="sky-expand" id="skyExpand" onclick="toggleSkyFull()" aria-label="Perbesar animasi">
-        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg><span id="skyExpandText">Perbesar</span>
-      </button>
-      </div>
       <div class="sun-stats">
         <div class="sun-stat"><span>Terbit</span><b id="sunRise">--:--</b></div>
         <div class="sun-stat"><span>Puncak</span><b id="sunNoon">--:--</b></div>
         <div class="sun-stat"><span>Terbenam</span><b id="sunSet">--:--</b></div>
         <div class="sun-stat"><span>Lama siang</span><b id="sunLen">--</b></div>
+      </div>
+      </div>
+      <div class="sky-spacer" aria-hidden="true"></div>
       </div>
       <div class="wx-solar">
         <div class="wx-solar-top"><span>Potensi tenaga surya sekarang</span><b id="wxSolarLbl">--</b></div>
@@ -4505,10 +4515,10 @@ async function pickGroqModel() {
       if (stars) {
         let seed = 7;
         const rnd = () => { seed = (seed * 9301 + 49297) % 233280; return seed / 233280; };
-        for (let i = 0; i < 30; i++) {
+        for (let i = 0; i < 100; i++) {
           const c = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
           c.setAttribute('cx', (20 + rnd() * 760).toFixed(0));
-          c.setAttribute('cy', (8 + rnd() * 120).toFixed(0));
+          c.setAttribute('cy', (-700 + rnd() * 830).toFixed(0));
           c.setAttribute('r', (0.8 + rnd() * 1.2).toFixed(1));
           c.style.animationDelay = (rnd() * 3).toFixed(1) + 's';
           stars.appendChild(c);
@@ -4876,7 +4886,9 @@ async function pickGroqModel() {
     }
 
     function setClouds(n) {
-      document.querySelectorAll('#skyStage .cw').forEach((g, i) => { g.style.opacity = i < n ? '1' : '0'; });
+      const cws = document.querySelectorAll('#skyStage .cw');
+      const k = Math.round(n / 6 * cws.length);
+      cws.forEach((g, i) => { g.style.opacity = i < k ? '1' : '0'; });
     }
 
     function setSkyWeather(info, c, hot) {
@@ -4914,42 +4926,6 @@ async function pickGroqModel() {
       }
       document.addEventListener('visibilitychange', () => { if (!document.hidden) skyKick(); });
     }
-
-    // ================= ANIMASI LAYAR PENUH (agar utuh & besar di HP) =================
-    function setSkyFull(on) {
-      const st = document.getElementById('skyStage'), card = document.getElementById('sec-sky');
-      if (!st || !card) return;
-      st.classList.toggle('stage-full', on);
-      card.classList.toggle('sky-expanded', on);
-      document.body.classList.toggle('sky-lock', on);
-      document.getElementById('skyExpandText').textContent = on ? 'Tutup' : 'Perbesar';
-      setTimeout(() => { skyResize(); skyKick(); }, 80);
-    }
-
-    function toggleSkyFull() {
-      const st = document.getElementById('skyStage');
-      const on = !st.classList.contains('stage-full');
-      setSkyFull(on);
-      try {
-        if (on && st.requestFullscreen) {
-          st.requestFullscreen().then(() => {
-            if (screen.orientation && screen.orientation.lock) screen.orientation.lock('landscape').catch(() => {});
-          }).catch(() => {});
-        } else if (!on) {
-          if (screen.orientation && screen.orientation.unlock) screen.orientation.unlock();
-          if (document.fullscreenElement) document.exitFullscreen();
-        }
-      } catch (e) {}
-    }
-
-    document.addEventListener('fullscreenchange', () => {
-      const st = document.getElementById('skyStage');
-      if (st && !document.fullscreenElement && st.classList.contains('stage-full')) setSkyFull(false);
-    });
-    document.addEventListener('keydown', (e) => {
-      const st = document.getElementById('skyStage');
-      if (e.key === 'Escape' && st && st.classList.contains('stage-full')) setSkyFull(false);
-    });
 
     // ================= PENJADWALAN & TIMER MUNDUR =================
     function switchSchedTab(tab) {
