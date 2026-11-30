@@ -1076,7 +1076,8 @@
     #sec-sky .sky-stage { position: absolute; inset: 0; z-index: 0; margin: 0; width: auto; overflow: hidden; isolation: isolate; }
     #sec-sky .sky-stage .sun-svg { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; margin: 0; max-height: none; overflow: visible; }
     #sec-sky .sky-content { position: relative; z-index: 3; text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4); }
-    #sec-sky .sky-spacer { width: 100%; aspect-ratio: 800 / 215; pointer-events: none; }
+    #sec-sky .sky-spacer { width: calc(100% + 44px); margin-inline: -22px; aspect-ratio: 800 / 215; pointer-events: none; }
+    @media (min-width: 640px) { #sec-sky .sky-spacer { width: calc(100% + 60px); margin-inline: -30px; } }
     html[data-theme="light"] #sec-sky .sky-content { text-shadow: 0 1px 8px rgba(255, 255, 255, 0.7); }
 
     /* Langit tiap fase ikut mengisi seluruh area atas kartu */
@@ -1091,6 +1092,10 @@
     html[data-theme="light"] #sec-sky .sky-hero .wx-btn, html[data-theme="light"] #sec-sky .sky-hero .sun-toggle { border-color: rgba(0, 0, 0, 0.2); }
     #sec-sky .sky-hero .wx-settings { background: color-mix(in srgb, var(--panel-grad-2) 82%, transparent); backdrop-filter: blur(10px); -webkit-backdrop-filter: blur(10px); }
     #sec-sky .sky-hero .sky-overlay { background: none; border: 0; }
+
+    /* ================= TAMPILAN TERPISAH PER MENU ================= */
+    .view-hidden { display: none !important; }
+    .view-in { animation: fadeUp 0.5s var(--ease) both; }
 
     @media (prefers-reduced-motion: reduce) { .intro, .scroll-bar { display: none !important; } }
 
@@ -1142,16 +1147,15 @@
     </div>
     <button type="button" class="sb-cmd" onclick="openCmdk()"><span>Perintah cepat</span><kbd>Ctrl K</kbd></button>
     <nav class="sb-nav">
-      <a class="nav-link active" href="#sec-home"><span class="nav-dot"></span>Beranda</a>
-      <a class="nav-link" href="#sec-sky"><span class="nav-dot"></span>Cuaca &amp; matahari</a>
-      <a class="nav-link" href="#sec-energy"><span class="nav-dot"></span>Energi</a>
-      <a class="nav-link" href="#sec-sensor"><span class="nav-dot"></span>Sensor tegangan</a>
-      <a class="nav-link" href="#sec-lamp"><span class="nav-dot"></span>Grafik &amp; lampu</a>
-      <a class="nav-link" href="#sec-voice"><span class="nav-dot"></span>Suara &amp; timer</a>
-      <a class="nav-link" href="#sec-history"><span class="nav-dot"></span>Riwayat</a>
-      <a class="nav-link" href="#sec-visitors"><span class="nav-dot"></span>Perangkat online</a>
-      <a class="nav-link" href="#sec-ai"><span class="nav-dot"></span>Asisten AI</a>
-      <a class="nav-link" href="#sec-calib"><span class="nav-dot"></span>Kalibrasi</a>
+      <a data-go="home" class="nav-link active" href="#sec-home"><span class="nav-dot"></span>Beranda</a>
+      <a data-go="energy" class="nav-link" href="#sec-energy"><span class="nav-dot"></span>Energi</a>
+      <a data-go="sensor" class="nav-link" href="#sec-sensor"><span class="nav-dot"></span>Sensor tegangan</a>
+      <a data-go="lamp" class="nav-link" href="#sec-lamp"><span class="nav-dot"></span>Grafik &amp; lampu</a>
+      <a data-go="voice" class="nav-link" href="#sec-voice"><span class="nav-dot"></span>Suara &amp; timer</a>
+      <a data-go="history" class="nav-link" href="#sec-history"><span class="nav-dot"></span>Riwayat</a>
+      <a data-go="visitors" class="nav-link" href="#sec-visitors"><span class="nav-dot"></span>Perangkat online</a>
+      <a data-go="ai" class="nav-link" href="#sec-ai"><span class="nav-dot"></span>Asisten AI</a>
+      <a data-go="calib" class="nav-link" href="#sec-calib"><span class="nav-dot"></span>Kalibrasi</a>
     </nav>
     <button type="button" id="notifyBtn" class="sb-cmd" onclick="toggleNotify()"><span>Notifikasi alarm</span><kbd id="notifyState">OFF</kbd></button>
     <div class="sb-status"><span id="sbDot" class="sb-dot"></span><span id="sbStatus">Memeriksa...</span></div>
@@ -1282,7 +1286,7 @@
     </header>
 
     <!-- ================= HERO: STATUS UTAMA ================= -->
-    <section id="sec-home" class="hud-panel hero">
+    <section id="sec-home" data-v="home" class="hud-panel hero">
       <div>
         <h2 id="heroTitle" class="hero-title">Memeriksa sistem...</h2>
         <p id="heroSub" class="hero-sub">Menunggu data dari perangkat.</p>
@@ -1306,7 +1310,7 @@
     </section>
 
     <!-- ================= CUACA & MATAHARI (SATU KARTU) ================= -->
-    <section id="sec-sky" class="hud-panel sun-card wx-card phase-day">
+    <section id="sec-sky" data-v="home" class="hud-panel sun-card wx-card phase-day">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
         <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
@@ -1453,7 +1457,7 @@
     </section>
 
     <!-- ================= SECTION 0: SYSTEM POWER ANALYTICS & LIVE ENERGY TOPOLOGY ================= -->
-    <section id="sec-energy" class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+    <section id="sec-energy" data-v="energy" class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
       
       <!-- Kiri: 3 Kartu Analitik Cepat (5 Kolom) -->
       <div class="lg:col-span-5 grid grid-cols-3 gap-2 sm:gap-3">
@@ -1563,7 +1567,7 @@
     </section>
 
     <!-- ================= SECTION 1: 4-CHANNEL DC VOLTAGE TELEMETRY ================= -->
-    <section id="sec-sensor">
+    <section id="sec-sensor" data-v="sensor">
       <div class="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-hud-cyan inline-block shrink-0"></span>
@@ -1678,7 +1682,7 @@
     </section>
 
     <!-- ================= SECTION 1B: KALIBRASI TEGANGAN ================= -->
-    <section id="sec-calib" class="hud-panel p-3 sm:p-4 md:p-5">
+    <section id="sec-calib" data-v="calib" class="hud-panel p-3 sm:p-4 md:p-5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 bg-hud-yellow inline-block shrink-0"></span>
@@ -1703,7 +1707,7 @@
     </section>
 
     <!-- ================= SECTION 2: OSCILLOSCOPE & 8-CH LAMP MATRIX ================= -->
-    <div id="sec-lamp" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+    <div id="sec-lamp" data-v="lamp" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
       
       <!-- KIRI: REAL-TIME VOLTAGE OSCILLOSCOPE -->
       <section class="lg:col-span-5 hud-panel p-3 sm:p-4 md:p-5 flex flex-col justify-between">
@@ -1771,7 +1775,7 @@
     </div>
 
     <!-- ================= SECTION 3: VOICE CONTROL + TTS & LAMP SCHEDULER / TIMER ================= -->
-    <div id="sec-voice" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+    <div id="sec-voice" data-v="voice" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
       
       <!-- KIRI: WEB SPEECH VOICE CONTROL + TEXT-TO-SPEECH AI (5 Kolom) -->
       <section class="lg:col-span-5 hud-panel p-3 sm:p-4 md:p-5 flex flex-col justify-between">
@@ -1983,7 +1987,7 @@
     </div>
 
     <!-- ================= SECTION 3A: RIWAYAT KEJADIAN ================= -->
-    <section id="sec-history" class="hud-panel p-3 sm:p-4 md:p-5">
+    <section id="sec-history" data-v="history" class="hud-panel p-3 sm:p-4 md:p-5">
       <div class="flex items-center justify-between gap-2 mb-3">
         <h2 class="font-hud font-bold text-[11px] sm:text-xs tracking-wider" style="color: var(--text-primary)">RIWAYAT KEJADIAN</h2>
         <button type="button" onclick="clearEvents()" class="hud-subbox text-[9px] font-hud font-bold px-2.5 py-1 cursor-pointer tracking-wider" style="color: var(--text-muted)">HAPUS</button>
@@ -1992,7 +1996,7 @@
     </section>
 
     <!-- ================= SECTION 3C: PERANGKAT ONLINE ================= -->
-    <section id="sec-visitors" class="hud-panel p-3 sm:p-4 md:p-5">
+    <section id="sec-visitors" data-v="visitors" class="hud-panel p-3 sm:p-4 md:p-5">
       <div class="flex items-center justify-between gap-2 mb-3">
         <h2 class="font-hud font-bold text-[11px] sm:text-xs tracking-wider" style="color: var(--text-primary)">PERANGKAT ONLINE</h2>
         <span id="visCount" class="vis-count">1</span>
@@ -2002,7 +2006,7 @@
     </section>
 
     <!-- ================= SECTION 3B: AI ASISTEN (OBROLAN) ================= -->
-    <section id="sec-ai" class="hud-panel p-3 sm:p-4 md:p-5">
+    <section id="sec-ai" data-v="ai" class="hud-panel p-3 sm:p-4 md:p-5">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 bg-hud-pink inline-block shrink-0"></span>
@@ -2050,7 +2054,7 @@
     </section>
 
     <!-- ================= SECTION 4: LIVE PACKET TERMINAL ================= -->
-    <section id="sec-log" class="hud-panel p-3 sm:p-3.5">
+    <section id="sec-log" data-v="calib" class="hud-panel p-3 sm:p-3.5">
       <div class="flex items-center justify-between gap-2 border-b border-hud-cyan/25 pb-2 mb-2">
         <span data-i18n="terminalHeader" class="font-hud font-bold text-[9px] sm:text-[10px] text-hud-green tracking-wider truncate">&gt;_ MONITOR PAKET SERIAL / MQTT LANGSUNG</span>
         <button onclick="document.getElementById('packetLog').innerHTML=''" data-i18n="clearLogBtn"
@@ -3773,8 +3777,7 @@ async function pickGroqModel() {
       const typed = document.getElementById('cmdkInput').value.trim();
       closeCmdk();
       if (it.nav) {
-        const t = document.getElementById(it.nav);
-        if (t) t.scrollIntoView({ behavior: 'smooth' });
+        goToSection(it.nav);
       } else if (it.fn) {
         window[it.fn]();
       } else {
@@ -4927,6 +4930,50 @@ async function pickGroqModel() {
       document.addEventListener('visibilitychange', () => { if (!document.hidden) skyKick(); });
     }
 
+    // ================= NAVIGASI TAMPILAN (hanya satu tampilan aktif) =================
+    const VIEW_OF = { 'sec-home': 'home', 'sec-sky': 'home', 'sec-energy': 'energy', 'sec-sensor': 'sensor', 'sec-lamp': 'lamp',
+      'sec-voice': 'voice', 'sec-history': 'history', 'sec-visitors': 'visitors', 'sec-ai': 'ai', 'sec-calib': 'calib', 'sec-log': 'calib' };
+
+    function showView(view, targetId) {
+      if (!Object.keys(VIEW_OF).some(k => VIEW_OF[k] === view)) view = 'home';
+      document.body.dataset.view = view;
+      document.querySelectorAll('[data-v]').forEach((el) => {
+        const on = el.dataset.v === view, wasHidden = el.classList.contains('view-hidden');
+        el.classList.toggle('view-hidden', !on);
+        if (on && wasHidden) {
+          el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in');
+          setTimeout(() => el.classList.remove('view-in'), 700);
+        }
+      });
+      document.querySelectorAll('.nav-link[data-go]').forEach((a) => {
+        const on = a.dataset.go === view;
+        a.classList.toggle('active', on);
+        if (on && a.scrollIntoView) { try { a.scrollIntoView({ block: 'nearest', inline: 'center' }); } catch (e) {} }
+      });
+      // Komponen yang butuh ukuran saat tampil
+      if (view === 'lamp' && typeof telemetryChart !== 'undefined' && telemetryChart) { try { telemetryChart.resize(); telemetryChart.update('none'); } catch (e) {} }
+      if (view === 'home') { skyResize(); skyKick(); }
+      const t = targetId === 'sec-sky' ? document.getElementById('sec-sky') : null;
+      if (t) setTimeout(() => t.scrollIntoView({ behavior: 'smooth', block: 'start' }), 60);
+      else window.scrollTo(0, 0);
+    }
+
+    function applyHash() {
+      const id = location.hash.slice(1);
+      showView(VIEW_OF[id] || 'home', id);
+    }
+
+    function goToSection(id) {
+      if (location.hash === '#' + id) applyHash(); else location.hash = id;
+    }
+
+    function initViews() {
+      // Selalu mulai dari Beranda, abaikan hash sisa kunjungan sebelumnya
+      if (location.hash) { try { history.replaceState(null, '', location.pathname + location.search); } catch (e) {} }
+      window.addEventListener('hashchange', applyHash);
+      showView('home');
+    }
+
     // ================= PENJADWALAN & TIMER MUNDUR =================
     function switchSchedTab(tab) {
       const timerBtn = document.getElementById('tabTimerBtn');
@@ -5765,9 +5812,8 @@ async function pickGroqModel() {
     initCalibration();
     updateSummary();
     setInterval(updateSummary, 1000);
-    initNav();
+    initViews();
     initSparks();
-    setTimeout(initReveal, (document.documentElement.classList.contains('no-intro') || REDUCED_MOTION) ? 0 : 1100);
     initPremiumMotion();
     renderEvents();
     initWebBasics();
