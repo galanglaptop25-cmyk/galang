@@ -1286,7 +1286,7 @@
     </header>
 
     <!-- ================= HERO: STATUS UTAMA ================= -->
-    <section id="sec-home" data-v="home" class="hud-panel hero">
+    <section id="sec-home" data-pane="home" class="hud-panel hero">
       <div>
         <h2 id="heroTitle" class="hero-title">Memeriksa sistem...</h2>
         <p id="heroSub" class="hero-sub">Menunggu data dari perangkat.</p>
@@ -1310,7 +1310,7 @@
     </section>
 
     <!-- ================= CUACA & MATAHARI (SATU KARTU) ================= -->
-    <section id="sec-sky" data-v="home" class="hud-panel sun-card wx-card phase-day">
+    <section id="sec-sky" data-pane="home" class="hud-panel sun-card wx-card phase-day">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
         <symbol id="i-moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
@@ -1457,7 +1457,7 @@
     </section>
 
     <!-- ================= SECTION 0: SYSTEM POWER ANALYTICS & LIVE ENERGY TOPOLOGY ================= -->
-    <section id="sec-energy" data-v="energy" class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
+    <section id="sec-energy" data-pane="energy" class="grid grid-cols-1 lg:grid-cols-12 gap-3 sm:gap-4">
       
       <!-- Kiri: 3 Kartu Analitik Cepat (5 Kolom) -->
       <div class="lg:col-span-5 grid grid-cols-3 gap-2 sm:gap-3">
@@ -1567,7 +1567,7 @@
     </section>
 
     <!-- ================= SECTION 1: 4-CHANNEL DC VOLTAGE TELEMETRY ================= -->
-    <section id="sec-sensor" data-v="sensor">
+    <section id="sec-sensor" data-pane="sensor">
       <div class="flex items-center justify-between gap-2 mb-2.5 sm:mb-3">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 sm:w-2.5 sm:h-2.5 bg-hud-cyan inline-block shrink-0"></span>
@@ -1682,7 +1682,7 @@
     </section>
 
     <!-- ================= SECTION 1B: KALIBRASI TEGANGAN ================= -->
-    <section id="sec-calib" data-v="calib" class="hud-panel p-3 sm:p-4 md:p-5">
+    <section id="sec-calib" data-pane="calib" class="hud-panel p-3 sm:p-4 md:p-5">
       <div class="flex items-center justify-between gap-2">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 bg-hud-yellow inline-block shrink-0"></span>
@@ -1707,7 +1707,7 @@
     </section>
 
     <!-- ================= SECTION 2: OSCILLOSCOPE & 8-CH LAMP MATRIX ================= -->
-    <div id="sec-lamp" data-v="lamp" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+    <div id="sec-lamp" data-pane="lamp" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
       
       <!-- KIRI: REAL-TIME VOLTAGE OSCILLOSCOPE -->
       <section class="lg:col-span-5 hud-panel p-3 sm:p-4 md:p-5 flex flex-col justify-between">
@@ -1775,7 +1775,7 @@
     </div>
 
     <!-- ================= SECTION 3: VOICE CONTROL + TTS & LAMP SCHEDULER / TIMER ================= -->
-    <div id="sec-voice" data-v="voice" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
+    <div id="sec-voice" data-pane="voice" class="grid grid-cols-1 lg:grid-cols-12 gap-4 sm:gap-5">
       
       <!-- KIRI: WEB SPEECH VOICE CONTROL + TEXT-TO-SPEECH AI (5 Kolom) -->
       <section class="lg:col-span-5 hud-panel p-3 sm:p-4 md:p-5 flex flex-col justify-between">
@@ -1987,7 +1987,7 @@
     </div>
 
     <!-- ================= SECTION 3A: RIWAYAT KEJADIAN ================= -->
-    <section id="sec-history" data-v="history" class="hud-panel p-3 sm:p-4 md:p-5">
+    <section id="sec-history" data-pane="history" class="hud-panel p-3 sm:p-4 md:p-5">
       <div class="flex items-center justify-between gap-2 mb-3">
         <h2 class="font-hud font-bold text-[11px] sm:text-xs tracking-wider" style="color: var(--text-primary)">RIWAYAT KEJADIAN</h2>
         <button type="button" onclick="clearEvents()" class="hud-subbox text-[9px] font-hud font-bold px-2.5 py-1 cursor-pointer tracking-wider" style="color: var(--text-muted)">HAPUS</button>
@@ -1996,7 +1996,7 @@
     </section>
 
     <!-- ================= SECTION 3C: PERANGKAT ONLINE ================= -->
-    <section id="sec-visitors" data-v="visitors" class="hud-panel p-3 sm:p-4 md:p-5">
+    <section id="sec-visitors" data-pane="visitors" class="hud-panel p-3 sm:p-4 md:p-5">
       <div class="flex items-center justify-between gap-2 mb-3">
         <h2 class="font-hud font-bold text-[11px] sm:text-xs tracking-wider" style="color: var(--text-primary)">PERANGKAT ONLINE</h2>
         <span id="visCount" class="vis-count">1</span>
@@ -2006,7 +2006,7 @@
     </section>
 
     <!-- ================= SECTION 3B: AI ASISTEN (OBROLAN) ================= -->
-    <section id="sec-ai" data-v="ai" class="hud-panel p-3 sm:p-4 md:p-5">
+    <section id="sec-ai" data-pane="ai" class="hud-panel p-3 sm:p-4 md:p-5">
       <div class="flex items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2 min-w-0">
           <span class="w-2 h-2 bg-hud-pink inline-block shrink-0"></span>
@@ -2054,7 +2054,7 @@
     </section>
 
     <!-- ================= SECTION 4: LIVE PACKET TERMINAL ================= -->
-    <section id="sec-log" data-v="calib" class="hud-panel p-3 sm:p-3.5">
+    <section id="sec-log" data-pane="calib" class="hud-panel p-3 sm:p-3.5">
       <div class="flex items-center justify-between gap-2 border-b border-hud-cyan/25 pb-2 mb-2">
         <span data-i18n="terminalHeader" class="font-hud font-bold text-[9px] sm:text-[10px] text-hud-green tracking-wider truncate">&gt;_ MONITOR PAKET SERIAL / MQTT LANGSUNG</span>
         <button onclick="document.getElementById('packetLog').innerHTML=''" data-i18n="clearLogBtn"
@@ -4936,9 +4936,8 @@ async function pickGroqModel() {
 
     function showView(view, targetId) {
       if (!Object.keys(VIEW_OF).some(k => VIEW_OF[k] === view)) view = 'home';
-      document.body.dataset.view = view;
-      document.querySelectorAll('[data-v]').forEach((el) => {
-        const on = el.dataset.v === view, wasHidden = el.classList.contains('view-hidden');
+      document.querySelectorAll('[data-pane]').forEach((el) => {
+        const on = el.dataset.pane === view, wasHidden = el.classList.contains('view-hidden');
         el.classList.toggle('view-hidden', !on);
         if (on && wasHidden) {
           el.classList.remove('view-in'); void el.offsetWidth; el.classList.add('view-in');
