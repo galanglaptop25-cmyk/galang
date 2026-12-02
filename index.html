@@ -1102,6 +1102,169 @@
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after { animation-duration: 0.001ms !important; animation-iteration-count: 1 !important; transition-duration: 0.001ms !important; scroll-behavior: auto !important; }
     }
+  
+    /* ================= PASS PENYEMPURNAAN VISUAL v2 (hanya CSS, logika tidak diubah) ================= */
+    html[data-theme="dark"] {
+      --bg-body: #050912;
+      --bg-radial: rgba(56, 189, 248, 0.13);
+      --bg-radial-2: rgba(74, 222, 155, 0.06);
+      --grid-line: rgba(148, 190, 255, 0.05);
+      --panel-grad-1: rgba(17, 26, 46, 0.80);
+      --panel-grad-2: rgba(9, 14, 28, 0.90);
+      --panel-border: rgba(148, 190, 255, 0.15);
+      --panel-shadow: 0 1px 0 rgba(255, 255, 255, 0.05) inset, 0 28px 50px -30px rgba(0, 0, 0, 0.85);
+      --sub-bg: rgba(8, 13, 26, 0.62);
+      --sub-border: rgba(148, 163, 184, 0.17);
+      --btn-bg: rgba(20, 30, 52, 0.85);
+      --text-muted: #9aa8bf;
+      --c-cyan: #5ee0ff;
+      --c-green: #4ade9b;
+      --c-yellow: #fbbf24;
+      --c-pink: #ff6aa2;
+      --c-red: #ff5d73;
+      --scanline-opacity: 0.07;
+    }
+    html[data-theme="light"] {
+      --bg-body: #e9eff6;
+      --panel-border: rgba(15, 23, 42, 0.11);
+      --panel-shadow: 0 1px 0 #fff inset, 0 18px 40px -26px rgba(15, 23, 42, 0.28);
+      --sub-border: rgba(15, 23, 42, 0.12);
+      --scanline-opacity: 0;
+    }
+
+    html body {
+      background-image:
+        radial-gradient(1100px 560px at 12% -8%, var(--bg-radial), transparent 62%),
+        radial-gradient(900px 480px at 100% 4%, var(--bg-radial-2), transparent 58%),
+        radial-gradient(circle at 1px 1px, var(--grid-line) 1.1px, transparent 1.4px);
+      background-size: 100% 100%, 100% 100%, 26px 26px;
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    /* Tipografi: ganti Orbitron yang lebar & berat menjadi lebih bersih dan mudah dibaca */
+    html body .font-hud { font-family: 'Plus Jakarta Sans', system-ui, sans-serif !important; letter-spacing: 0.03em !important; font-weight: 700; }
+    html body h1.font-hud { letter-spacing: -0.02em !important; font-weight: 800; font-size: clamp(1.05rem, 2.2vw, 1.6rem); }
+    html body h1.font-hud .text-hud-cyan { opacity: 0.55; margin: 0 0.15em; }
+    html body .font-digital { font-variant-numeric: tabular-nums; }
+
+    /* Panel: lebih lapang, sudut lebih lembut, sorotan tipis di tepi atas */
+    html body .hud-panel { border-radius: 20px; }
+    html body .hud-panel::after { display: none; }
+    html body .hud-subbox { border-radius: 13px; }
+    html[data-theme="dark"] body .hud-panel,
+    html[data-theme="dark"] .hud-panel { background-image: linear-gradient(180deg, rgba(255, 255, 255, 0.035), transparent 38%), linear-gradient(180deg, var(--panel-grad-1), var(--panel-grad-2)); }
+
+    /* Header */
+    html body header.hud-panel { padding-block: 16px; }
+    html body header .hdr-logo { box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--c-cyan) 70%, transparent); }
+    html body .hdr-btns button { transition: background-color .15s ease, border-color .15s ease, transform .15s ease; }
+    html body .hdr-btns button:active { transform: scale(0.97); }
+
+    /* Hero: titik fokus utama halaman */
+    html body .hero {
+      background-image:
+        radial-gradient(520px 320px at 88% 50%, color-mix(in srgb, var(--c-green) 16%, transparent), transparent 70%),
+        radial-gradient(640px 360px at 0% 0%, color-mix(in srgb, var(--c-cyan) 10%, transparent), transparent 65%),
+        linear-gradient(180deg, var(--panel-grad-1), var(--panel-grad-2));
+      min-height: 280px;
+    }
+    html body .hero-title { font-size: clamp(1.8rem, 4vw, 3.1rem); letter-spacing: -0.035em; line-height: 1.05; }
+    html body .hero-sub { font-size: 1rem; max-width: 46ch; }
+    html body .hero-btn { border-radius: 12px; padding: 12px 20px; }
+    html body .hero-btn-primary { background: linear-gradient(135deg, var(--c-yellow), color-mix(in srgb, var(--c-yellow) 70%, #f97316)); box-shadow: 0 10px 24px -12px var(--c-yellow); }
+    html body .hero-ring { width: min(100%, 250px); }
+    html body #heroRing { filter: drop-shadow(0 0 9px color-mix(in srgb, var(--c-green) 60%, transparent)); }
+    html body .hero-volt { font-size: clamp(1.9rem, 3.2vw, 2.6rem); }
+
+    /* Ringkasan: angka lebih menonjol, label lebih tenang */
+    html body .summary-tile { gap: 4px; padding: 16px 18px; }
+    html body .summary-label { font-size: 11.5px; font-weight: 600; letter-spacing: 0.02em; }
+    html body .summary-value { font-family: 'JetBrains Mono', ui-monospace, monospace; letter-spacing: -0.03em; }
+
+    /* Navigasi: indikator aktif yang jelas */
+    html body .nav-link { position: relative; }
+    html body .nav-link.active::before { content: ''; position: absolute; left: -2px; top: 22%; bottom: 22%; width: 3px; border-radius: 3px; background: var(--c-cyan); }
+    html body .sb-logo, html body .hdr-logo { background: linear-gradient(135deg, var(--c-cyan), color-mix(in srgb, var(--c-cyan) 45%, var(--c-green))) !important; }
+
+    /* Form, tombol, dan fokus keyboard */
+    html body input, html body select, html body textarea { border-radius: 10px; transition: border-color .15s ease, box-shadow .15s ease; }
+    html body input:focus-visible, html body select:focus-visible, html body textarea:focus-visible { outline: none; box-shadow: 0 0 0 3px color-mix(in srgb, var(--c-cyan) 35%, transparent); }
+    html body :focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 2px; }
+    html body button:not(:disabled) { cursor: pointer; }
+    html body button { border-radius: 10px; }
+    html body .arcade-switch { border-radius: 14px; }
+    html body canvas { border-radius: 12px; }
+
+    /* Scrollbar & seleksi */
+    html { scrollbar-width: thin; scrollbar-color: color-mix(in srgb, var(--c-cyan) 35%, transparent) transparent; }
+    ::-webkit-scrollbar { width: 10px; height: 10px; }
+    ::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--c-cyan) 30%, transparent); border-radius: 999px; border: 2px solid transparent; background-clip: content-box; }
+
+    /* Hormati preferensi pengguna yang mengurangi animasi */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+    }
+  
+
+    /* ================= MIMO: KUCING DI KARTU CUACA & MATAHARI ================= */
+    #skyHero .cat-wrap { position: absolute; z-index: 5; bottom: 2.5%; left: 30%; width: clamp(78px, 13vw, 128px); transform: translateX(-50%); transition: left .8s cubic-bezier(.3,.8,.3,1); cursor: pointer; text-shadow: none; }
+    #skyHero .cat-svg { display: block; width: 100%; height: auto; overflow: visible; filter: drop-shadow(0 4px 6px rgba(0,0,0,.35)); }
+    .cat-svg .cat-tail { transform-origin: 168px 128px; animation: catTail 2.4s ease-in-out infinite; }
+    .cat-svg .cat-eyes { transform-origin: 110px 74px; animation: catBlink 5s infinite; }
+    .cat-svg .cat-closed { display: none; }
+    #skyHero.sleep .cat-eyes { display: none; }
+    #skyHero.sleep .cat-closed { display: block; }
+    #skyHero.sleep .cat-tail { animation-duration: 6s; }
+    #skyHero.purr .cat-wrap { animation: catPurr .16s linear infinite; }
+    #skyHero.jump .cat-svg { animation: catJump .55s ease-out; }
+    .cat-bubble { position: absolute; left: 50%; bottom: 100%; transform: translateX(-50%) translateY(4px); width: max-content; max-width: 210px; padding: 7px 11px; border-radius: 12px; font-size: 12px; font-weight: 600; line-height: 1.35; text-align: center;
+      background: #fffdf8; color: #2b2118; box-shadow: 0 8px 20px -8px rgba(0,0,0,.5); opacity: 0; pointer-events: none; transition: opacity .25s ease, transform .25s ease; }
+    .cat-bubble::after { content: ''; position: absolute; left: 50%; top: 100%; margin-left: -6px; border: 6px solid transparent; border-top-color: #fffdf8; }
+    .cat-bubble.show { opacity: 1; transform: translateX(-50%) translateY(-2px); }
+    .cat-tools { position: absolute; z-index: 5; right: 12px; bottom: 10px; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; max-width: 46%; }
+    .cat-tool { padding: 6px 11px; font-size: 11.5px; font-weight: 700; border-radius: 999px; color: #fff; background: rgba(8, 13, 26, .5); border: 1px solid rgba(255,255,255,.28); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); text-shadow: none; }
+    .cat-tool[aria-pressed="true"] { background: var(--c-cyan); color: #06121c; border-color: transparent; }
+    #skyHero.play { cursor: crosshair; }
+    .cat-dot { position: absolute; z-index: 6; width: 14px; height: 14px; margin: -7px 0 0 -7px; border-radius: 50%; background: #ff3b3b; box-shadow: 0 0 14px 4px rgba(255,59,59,.65); display: none; pointer-events: none; }
+    #skyHero.play .cat-dot { display: block; }
+    .cat-fx { position: absolute; z-index: 6; pointer-events: none; font-size: 20px; animation: catFloat 1.3s ease-out forwards; }
+    .cat-fish { position: absolute; z-index: 6; font-size: 26px; animation: catFish .8s ease-in forwards; }
+    @keyframes catTail { 0%,100% { transform: rotate(-8deg); } 50% { transform: rotate(14deg); } }
+    @keyframes catBlink { 0%,94%,100% { transform: scaleY(1); } 97% { transform: scaleY(.1); } }
+    @keyframes catPurr { 0%,100% { transform: translateX(-50%) translateY(0); } 50% { transform: translateX(-50%) translateY(-1.5px); } }
+    @keyframes catJump { 0% { transform: translateY(0) scale(1); } 35% { transform: translateY(-42px) scale(1.04, .96); } 100% { transform: translateY(0) scale(1); } }
+    @keyframes catFloat { from { opacity: 1; transform: translateY(0) scale(.8); } to { opacity: 0; transform: translateY(-60px) scale(1.2); } }
+    @keyframes catFish { from { transform: translateY(-90px) rotate(-20deg); opacity: 1; } to { transform: translateY(0) rotate(10deg); opacity: .2; } }
+
+    /* ================= RUMAH DI PEMANDANGAN + PERCANTIK CUACA & MATAHARI ================= */
+    #skyHero .cat-wrap { width: clamp(54px, 8vw, 90px); bottom: 3%; }
+    .sky-house { position: absolute; z-index: 4; right: 6%; bottom: 3%; width: clamp(110px, 21vw, 240px); height: auto; pointer-events: none; overflow: visible;
+      --hw: #f4e4cf; --hr: #b4533a; --hwin: #a9d8f7; --hdoor: #7a4b2d; --hglow: transparent; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
+    #sec-sky.phase-dusk .sky-house { --hw: #d9b9a8; --hr: #8e3f45; --hwin: #ffe08a; --hdoor: #5a3a2c; --hglow: rgba(255,200,90,.55); }
+    #sec-sky.phase-night .sky-house { --hw: #6d6a85; --hr: #3f3452; --hwin: #ffd36b; --hdoor: #3b2c3a; --hglow: rgba(255,200,90,.8); }
+    .sky-house .h-wall { fill: var(--hw); } .sky-house .h-roof { fill: var(--hr); } .sky-house .h-chim { fill: var(--hr); filter: brightness(.85); }
+    .sky-house .h-door { fill: var(--hdoor); } .sky-house .h-panel { fill: #2f5d9b; stroke: #9cc4ee; stroke-width: 1.4; }
+    .sky-house .h-win { fill: var(--hwin); filter: drop-shadow(0 0 6px var(--hglow)); transition: fill .8s ease; }
+    .house-smoke circle { fill: #fff; opacity: 0; animation: houseSmoke 5s ease-out infinite; }
+    .house-smoke circle:nth-child(2) { animation-delay: 1.7s; } .house-smoke circle:nth-child(3) { animation-delay: 3.3s; }
+    #sec-sky.phase-night .house-smoke circle { fill: #cfd6ff; }
+    @keyframes houseSmoke { 0% { opacity: .55; transform: translate(0, 0) scale(.6); } 100% { opacity: 0; transform: translate(10px, -36px) scale(1.9); } }
+    #skyHero .cat-tools { position: relative; right: auto; bottom: auto; justify-content: center; max-width: none; padding: 12px 0 16px; }
+
+    #sec-sky .wx-temp { font-size: clamp(3.2rem, 8vw, 5rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
+    #sec-sky .wx-temp small { font-size: .38em; font-weight: 600; opacity: .7; letter-spacing: 0; margin-left: 4px; vertical-align: top; position: relative; top: .35em; }
+    #sec-sky .wx-cond { font-size: 1.1rem; font-weight: 700; margin-top: 4px; }
+    #sec-sky .wx-icon.big { width: clamp(54px, 9vw, 84px); height: clamp(54px, 9vw, 84px); filter: drop-shadow(0 6px 14px rgba(0,0,0,.35)); }
+    #sec-sky .sky-hero .wx-tile, #sec-sky .sky-hero .sun-stat { border-radius: 14px; padding: 11px 13px; background: rgba(255,255,255,.08); border-color: rgba(255,255,255,.18); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+    html[data-theme="light"] #sec-sky .sky-hero .wx-tile, html[data-theme="light"] #sec-sky .sky-hero .sun-stat { background: rgba(255,255,255,.55); border-color: rgba(15,23,42,.1); }
+    #sec-sky .wx-tile span, #sec-sky .sun-stat span { font-size: 11.5px; font-weight: 600; opacity: .8; }
+    #sec-sky .wx-tile b, #sec-sky .sun-stat b { font-size: 1.1rem; font-weight: 800; font-variant-numeric: tabular-nums; }
+    #sec-sky .sky-hero .wx-btn, #sec-sky .sky-hero .sun-toggle { border-radius: 999px; }
+    #sec-sky .wx-sec-title { margin-top: 22px; font-size: 12.5px; font-weight: 800; letter-spacing: .03em; }
+    #sec-sky .wx-bar { height: 10px; border-radius: 999px; overflow: hidden; }
+    #sec-sky .wx-bar i { border-radius: 999px; }
+    #sec-sky .wx-solar { padding: 14px 16px; border-radius: 16px; background: var(--sub-bg); border: 1px solid var(--sub-border); }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -1309,7 +1472,7 @@
       </div>
     </section>
 
-    <!-- ================= CUACA & MATAHARI (SATU KARTU) ================= -->
+        <!-- ================= CUACA & MATAHARI (SATU KARTU) ================= -->
     <section id="sec-sky" data-pane="home" class="hud-panel sun-card wx-card phase-day">
       <svg width="0" height="0" style="position:absolute" aria-hidden="true">
         <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 2.5v2.5M12 19v2.5M2.5 12H5M19 12h2.5M5.3 5.3l1.8 1.8M16.9 16.9l1.8 1.8M5.3 18.7l1.8-1.8M16.9 7.1l1.8-1.8"/></symbol>
@@ -1440,6 +1603,48 @@
       </div>
       </div>
       <div class="sky-spacer" aria-hidden="true"></div>
+      <svg class="sky-house" viewBox="0 0 170 135" aria-hidden="true">
+        <g class="house-smoke"><circle cx="124" cy="22" r="5"/><circle cx="124" cy="22" r="5"/><circle cx="124" cy="22" r="5"/></g>
+        <rect x="116" y="26" width="14" height="30" rx="2" class="h-chim"/>
+        <rect x="22" y="62" width="126" height="68" rx="3" class="h-wall"/>
+        <polygon points="8,66 85,10 162,66" class="h-roof"/>
+        <rect x="58" y="36" width="54" height="18" rx="2" transform="rotate(-0 85 45)" class="h-panel"/>
+        <path d="M58 45h54M76 36v18M94 36v18" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
+        <rect x="36" y="80" width="30" height="26" rx="3" class="h-win"/><path d="M51 80v26M36 93h30" stroke="#fffaf0" stroke-width="2.5"/>
+        <rect x="104" y="80" width="30" height="26" rx="3" class="h-win"/><path d="M119 80v26M104 93h30" stroke="#fffaf0" stroke-width="2.5"/>
+        <rect x="76" y="96" width="22" height="34" rx="3" class="h-door"/><circle cx="93" cy="114" r="1.8" fill="#ffd36b"/>
+        <rect x="14" y="128" width="142" height="5" rx="2.5" fill="rgba(0,0,0,.18)"/>
+      </svg>
+      <div id="catDot" class="cat-dot"></div>
+      <div id="catWrap" class="cat-wrap" role="button" tabindex="0" aria-label="Elus kucing Mimo">
+        <div id="catMsg" class="cat-bubble" role="status" aria-live="polite"></div>
+        <svg class="cat-svg" viewBox="0 0 220 175" aria-hidden="true">
+            <g class="cat-tail"><path d="M166 134 C206 130 214 84 192 68" stroke="#e99645" stroke-width="16" fill="none" stroke-linecap="round"/></g>
+            <ellipse cx="110" cy="136" rx="64" ry="34" fill="#f4a95f"/>
+            <path d="M70 118 q6 12 2 26 M92 108 q5 14 1 30 M128 108 q-5 14 -1 30 M150 118 q-6 12 -2 26" stroke="#e08a3c" stroke-width="6" fill="none" stroke-linecap="round"/>
+            <ellipse cx="82" cy="166" rx="18" ry="9" fill="#fff4e6"/><ellipse cx="138" cy="166" rx="18" ry="9" fill="#fff4e6"/>
+            <g id="catHead" style="transform-origin:110px 100px;transition:transform .25s ease">
+              <path d="M66 64 L74 20 L104 46Z" fill="#f4a95f"/><path d="M154 64 L146 20 L116 46Z" fill="#f4a95f"/>
+              <path d="M75 52 L79 33 L93 46Z" fill="#ffb3c1"/><path d="M145 52 L141 33 L127 46Z" fill="#ffb3c1"/>
+              <circle cx="110" cy="78" r="46" fill="#f7b46e"/>
+              <path d="M110 34 v14 M98 36 l3 12 M122 36 l-3 12" stroke="#e08a3c" stroke-width="5" stroke-linecap="round"/>
+              <g class="cat-eyes">
+                <ellipse cx="91" cy="76" rx="10" ry="11" fill="#fff"/><ellipse cx="129" cy="76" rx="10" ry="11" fill="#fff"/>
+                <circle class="cat-pupil" cx="91" cy="77" r="6" fill="#1f2937"/><circle class="cat-pupil" cx="129" cy="77" r="6" fill="#1f2937"/>
+              </g>
+              <g class="cat-closed" fill="none" stroke="#1f2937" stroke-width="3.5" stroke-linecap="round"><path d="M81 78 q10 8 20 0"/><path d="M119 78 q10 8 20 0"/></g>
+              <path d="M105 90 h10 l-5 6z" fill="#ff8fa3"/>
+              <path d="M110 96 q-6 8 -13 4 M110 96 q6 8 13 4" stroke="#7a4a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
+              <path d="M70 92 l-26 -4 M70 98 l-26 4 M150 92 l26 -4 M150 98 l26 4" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+            </g>
+          </svg>
+      </div>
+      <div class="cat-tools" role="group" aria-label="Main dengan Mimo">
+        <button type="button" id="catPet" class="cat-tool">Elus</button>
+        <button type="button" id="catFeed" class="cat-tool">Makan</button>
+        <button type="button" id="catPlay" class="cat-tool" aria-pressed="false">Laser</button>
+        <button type="button" id="catSleep" class="cat-tool" aria-pressed="false">Tidur</button>
+      </div>
       </div>
       <div class="wx-solar">
         <div class="wx-solar-top"><span>Potensi tenaga surya sekarang</span><b id="wxSolarLbl">--</b></div>
@@ -5823,6 +6028,80 @@ async function pickGroqModel() {
     updateNotifyUI();
     document.getElementById('cmdkInput').addEventListener('input', () => { cmdkSel = 0; renderCmdk(); });
     document.getElementById('cmdk').addEventListener('mousedown', (e) => { if (e.target.id === 'cmdk') closeCmdk(); });
+  </script>
+  <script>
+  (function () {
+    var room = document.getElementById('skyHero'), wrap = document.getElementById('catWrap'), dot = document.getElementById('catDot');
+    if (!room || !wrap) return;
+    var sec = document.getElementById('sec-sky'), bubble = document.getElementById('catMsg'), head = document.getElementById('catHead');
+    var pupils = room.querySelectorAll('.cat-pupil'), mood = 60, tPurr = null, tMsg = null, ctx = null, phase = '';
+    var bPlay = document.getElementById('catPlay'), bSleep = document.getElementById('catSleep');
+
+    function say(t) { bubble.textContent = t; bubble.classList.add('show'); clearTimeout(tMsg); tMsg = setTimeout(function () { bubble.classList.remove('show'); }, 3600); }
+    function setMood(d) { mood = Math.max(0, Math.min(100, mood + d)); }
+    function meow() {
+      try {
+        if (typeof sfxEnabled !== 'undefined' && !sfxEnabled) return;
+        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+        var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
+        o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(900, t + .15); o.frequency.exponentialRampToValueAtTime(420, t + .5);
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
+        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .52);
+      } catch (e) {}
+    }
+    function fx(emoji, n) {
+      var r = wrap.getBoundingClientRect(), b = room.getBoundingClientRect();
+      for (var i = 0; i < n; i++) {
+        var s = document.createElement('span'); s.className = 'cat-fx'; s.textContent = emoji;
+        s.style.left = (r.left - b.left + r.width * (.3 + Math.random() * .4)) + 'px'; s.style.top = (r.top - b.top) + 'px'; s.style.animationDelay = (i * 90) + 'ms';
+        room.appendChild(s); setTimeout(function (el) { el.remove(); }.bind(null, s), 1600);
+      }
+    }
+    function setSleep(on) { room.classList.toggle('sleep', on); bSleep.setAttribute('aria-pressed', on); }
+    function stopPlay() { room.classList.remove('play'); bPlay.setAttribute('aria-pressed', 'false'); }
+    function moveTo(x) { var b = room.getBoundingClientRect(); wrap.style.left = Math.max(10, Math.min(68, (x - b.left) / b.width * 100)) + '%'; }
+    function pet() {
+      setSleep(false); setMood(8); fx('💗', 3); meow(); room.classList.add('purr');
+      clearTimeout(tPurr); tPurr = setTimeout(function () { room.classList.remove('purr'); }, 1400);
+      say(mood > 85 ? 'Purr purr... Mimo sangat senang!' : 'Purr... Mimo suka dielus.');
+    }
+    function feed() {
+      setSleep(false); var f = document.createElement('span'); f.className = 'cat-fish'; f.textContent = '🐟';
+      f.style.left = (wrap.offsetLeft - 12) + 'px'; f.style.bottom = '4%'; room.appendChild(f); say('Mimo mengendus ikannya...');
+      setTimeout(function () { f.remove(); setMood(12); fx('😋', 2); meow(); say('Nyam nyam! Mimo kenyang.'); }, 850);
+    }
+    function toggleSleep() { var on = !room.classList.contains('sleep'); setSleep(on); if (on) { stopPlay(); fx('💤', 3); say('Zzz... Mimo tertidur.'); } else say('Mimo bangun dan menguap.'); }
+    function togglePlay() {
+      if (room.classList.contains('play')) { stopPlay(); say('Main laser selesai.'); return; }
+      setSleep(false); room.classList.add('play'); bPlay.setAttribute('aria-pressed', 'true'); say('Gerakkan kursor atau ketuk langit, Mimo akan mengejar titik merah!');
+    }
+    function look(x, y) {
+      var r = wrap.getBoundingClientRect(), dx = (x - (r.left + r.width / 2)) / room.clientWidth, dy = (y - (r.top + r.height * .4)) / room.clientHeight;
+      var px = Math.max(-1, Math.min(1, dx * 3)) * 3.5, py = Math.max(-1, Math.min(1, dy * 3)) * 3;
+      pupils.forEach(function (p) { p.style.transform = 'translate(' + px + 'px,' + py + 'px)'; });
+      head.style.transform = 'rotate(' + (px * 1.2) + 'deg)';
+    }
+    function placeDot(e) { var b = room.getBoundingClientRect(); dot.style.left = (e.clientX - b.left) + 'px'; dot.style.top = (e.clientY - b.top) + 'px'; }
+    room.addEventListener('pointermove', function (e) {
+      look(e.clientX, e.clientY);
+      if (room.classList.contains('play') && !room.classList.contains('sleep')) { placeDot(e); moveTo(e.clientX); }
+    });
+    room.addEventListener('pointerdown', function (e) {
+      if (wrap.contains(e.target)) { if (!room.classList.contains('play')) pet(); return; }
+      if (!room.classList.contains('play') || e.target.closest('button,input,select,a,label')) return;
+      placeDot(e); moveTo(e.clientX); room.classList.remove('jump'); void room.offsetWidth; room.classList.add('jump'); setMood(5); fx('✨', 2); say('Hap! Mimo menerkam titik merah.');
+    });
+    wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); } });
+    document.getElementById('catPet').onclick = pet; document.getElementById('catFeed').onclick = feed; bPlay.onclick = togglePlay; bSleep.onclick = toggleSleep;
+    // Mimo mengikuti waktu: tidur saat malam, bangun saat siang
+    function syncPhase() {
+      var p = sec.classList.contains('phase-night') ? 'night' : (sec.classList.contains('phase-dusk') ? 'dusk' : 'day');
+      if (p === phase) return; var first = !phase; phase = p;
+      if (p === 'night') { setSleep(true); if (!first) say('Sudah malam. Mimo tidur.'); } else { setSleep(false); if (!first) say(p === 'day' ? 'Pagi! Mimo sudah bangun.' : 'Senja yang indah...'); }
+    }
+    syncPhase(); setInterval(syncPhase, 15000);
+    setInterval(function () { setMood(-1); if (mood < 25 && !room.classList.contains('sleep')) say('Mimo bosan. Ajak main atau beri makan.'); }, 8000);
+  })();
   </script>
 </body>
 </html>
