@@ -1279,6 +1279,31 @@
     .cat-ball { position: absolute; z-index: 5; bottom: 2.4%; font-size: 15px; line-height: 1; transform: translateX(-50%); transition: left .9s ease-out; }
     .cat-love { padding: 6px 11px; font-size: 11.5px; font-weight: 800; border-radius: 999px; color: #fff; background: rgba(255,80,130,.45); border: 1px solid rgba(255,255,255,.28); text-shadow: none; font-variant-numeric: tabular-nums; }
     @keyframes catWalk { 0%,100% { translate: 0 0; } 50% { translate: 0 -3px; } }
+
+    /* ================= HIASAN RUMAH & RUMAH MIMO ================= */
+    .turb-blades { animation: turbSpin 6s linear infinite; }
+    #sec-sky.phase-night .turb-blades { animation-duration: 3.2s; }
+    .fl-b { opacity: .3; }
+    #sec-sky.phase-dusk .fl-b, #sec-sky.phase-night .fl-b { opacity: 1; filter: drop-shadow(0 0 2.5px #ffd36b); animation: flTwinkle 2.4s ease-in-out infinite; }
+    .flw { transform-box: fill-box; transform-origin: 50% 100%; animation: flSway 3.2s ease-in-out infinite; }
+    .bfly { animation: bflyDrift 14s ease-in-out infinite; }
+    .bw { transform-box: fill-box; transform-origin: center; animation: bflap .22s ease-in-out infinite alternate; }
+    #sec-sky:not(.phase-day) .bfly { display: none; }
+    .mimo-home { position: absolute; z-index: 4; right: 2%; bottom: 2.4%; width: clamp(44px, 6.5%, 78px); height: auto; pointer-events: none; filter: drop-shadow(0 4px 5px rgba(0,0,0,.3)); }
+    .mimo-door { fill: #3a2a22; transition: fill .8s; }
+    #sec-sky.phase-dusk .mimo-door { fill: #a8742f; } #sec-sky.phase-night .mimo-door { fill: #ffcf6b; }
+    .cat-stat { background: rgba(8,13,26,.5); font-weight: 700; }
+    .cat-svg .acc { display: none; }
+    #skyHero[data-acc="hat"] .acc-hat, #skyHero[data-acc="bow"] .acc-bow, #skyHero[data-acc="glass"] .acc-glass { display: block; }
+    #skyHero.t-flip .cat-svg { animation: catFlip .9s ease-in-out; }
+    #skyHero.t-spin .cat-svg { animation: catSpinY .9s ease-in-out; }
+    @keyframes turbSpin { to { transform: rotate(360deg); } }
+    @keyframes flTwinkle { 0%,100% { opacity: 1; } 50% { opacity: .45; } }
+    @keyframes flSway { 0%,100% { transform: rotate(-5deg); } 50% { transform: rotate(5deg); } }
+    @keyframes bflyDrift { 0%,100% { transform: translate(0,0); } 25% { transform: translate(22px,-12px); } 50% { transform: translate(8px,-24px); } 75% { transform: translate(-18px,-10px); } }
+    @keyframes bflap { from { transform: scaleY(1); } to { transform: scaleY(.2); } }
+    @keyframes catFlip { 0% { transform: translateY(0); rotate: 0deg; } 45% { transform: translateY(-46px); rotate: 180deg; } 100% { transform: translateY(0); rotate: 360deg; } }
+    @keyframes catSpinY { to { transform: perspective(300px) rotateY(360deg); } }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -1618,6 +1643,13 @@
       </div>
       <div class="sky-spacer" aria-hidden="true"></div>
       <div id="catDot" class="cat-dot"></div>
+      <svg class="mimo-home" viewBox="0 0 80 70" aria-hidden="true">
+        <rect x="10" y="30" width="60" height="38" rx="3" fill="#e8c79a"/>
+        <polygon points="3,32 40,3 77,32" fill="#c4623f"/>
+        <path d="M29 68V50a11 11 0 0 1 22 0v18z" class="mimo-door"/>
+        <rect x="26" y="33" width="28" height="9" rx="2" fill="#fff4e0"/><text x="40" y="40.5" font-size="7" font-weight="800" text-anchor="middle" fill="#7a4a2a" font-family="Arial,sans-serif">MIMO</text>
+        <circle cx="40" cy="16" r="3" fill="#ffd36b"/>
+      </svg>
       <div id="catWrap" class="cat-wrap" role="button" tabindex="0" aria-label="Elus kucing Mimo">
         <div id="catMsg" class="cat-bubble" role="status" aria-live="polite"></div>
         <svg class="cat-svg" viewBox="0 0 220 175" aria-hidden="true">
@@ -1639,13 +1671,19 @@
               <path d="M105 90 h10 l-5 6z" fill="#ff8fa3"/>
               <path d="M110 96 q-6 8 -13 4 M110 96 q6 8 13 4" stroke="#7a4a2a" stroke-width="2.5" fill="none" stroke-linecap="round"/>
               <path d="M70 92 l-26 -4 M70 98 l-26 4 M150 92 l26 -4 M150 98 l26 4" stroke="#fff" stroke-width="2" stroke-linecap="round" opacity=".85"/>
+              <g class="acc acc-hat"><polygon points="97,36 110,2 123,36" fill="#7c5cff"/><path d="M101 26 h18 M104 17 h12" stroke="#ffd34d" stroke-width="3"/><circle cx="110" cy="3" r="4.5" fill="#ffd34d"/></g>
+              <g class="acc acc-bow"><polygon points="96,114 110,122 96,130" fill="#ff4d6d"/><polygon points="124,114 110,122 124,130" fill="#ff4d6d"/><circle cx="110" cy="122" r="4.5" fill="#e11d48"/></g>
+              <g class="acc acc-glass"><rect x="78" y="66" width="26" height="19" rx="6" fill="#111827"/><rect x="116" y="66" width="26" height="19" rx="6" fill="#111827"/><path d="M104 73 h12" stroke="#111827" stroke-width="3"/><path d="M83 70 l8 0 M121 70 l8 0" stroke="#fff" stroke-opacity=".5" stroke-width="2" stroke-linecap="round"/></g>
             </g>
           </svg>
       </div>
       <div class="cat-tools" role="group" aria-label="Main dengan Mimo">
         <span id="catLove" class="cat-love" title="Tingkat sayang Mimo">❤ 0</span>
+        <span id="catStat" class="cat-love cat-stat" title="Suasana hati dan kenyang">😸 60%</span>
         <button type="button" id="catPet" class="cat-tool">Elus</button>
         <button type="button" id="catFeed" class="cat-tool">Makan</button>
+        <button type="button" id="catTrick" class="cat-tool">Trik</button>
+        <button type="button" id="catAcc" class="cat-tool">Gaya</button>
         <button type="button" id="catBall" class="cat-tool">Bola</button>
         <button type="button" id="catPlay" class="cat-tool" aria-pressed="false">Laser</button>
         <button type="button" id="catSleep" class="cat-tool" aria-pressed="false">Tidur</button>
@@ -6040,7 +6078,7 @@ async function pickGroqModel() {
     var room = $('skyHero'), wrap = $('catWrap'), dot = $('catDot'), sec = $('sec-sky'), bubble = $('catMsg'), head = $('catHead');
     if (!room || !wrap) return;
     var pupils = room.querySelectorAll('.cat-pupil'), bPlay = $('catPlay'), bSleep = $('catSleep'), loveEl = $('catLove');
-    var mood = 60, love = 0, drag = null, ballOn = false, raining = false, phase = '', ctx = null;
+    var mood = 60, hunger = 70, acc = 0, love = 0, drag = null, ballOn = false, raining = false, phase = '', ctx = null;
     var tMsg, tPurr, tWalk, tHappy;
     try { love = parseInt(localStorage.getItem('galtech_cat_love'), 10) || 0; } catch (e) {}
     function showLove() { loveEl.textContent = '❤ ' + love; try { localStorage.setItem('galtech_cat_love', love); } catch (e) {} }
@@ -6048,7 +6086,7 @@ async function pickGroqModel() {
     function has(c) { return room.classList.contains(c); }
 
     function say(t) { bubble.textContent = t; bubble.classList.add('show'); clearTimeout(tMsg); tMsg = setTimeout(function () { bubble.classList.remove('show'); }, 3600); }
-    function setMood(d) { mood = Math.max(0, Math.min(100, mood + d)); }
+    function setMood(d) { mood = Math.max(0, Math.min(100, mood + d)); stat(); }
     function meow() {
       try {
         if (typeof sfxEnabled !== 'undefined' && !sfxEnabled) return;
@@ -6069,7 +6107,7 @@ async function pickGroqModel() {
     }
     function curPct() { return parseFloat(wrap.style.left) || 24; }
     function walkTo(p, speed) {
-      p = Math.max(6, Math.min(90, p)); var d = Math.abs(p - curPct()); if (d < 1) return 0;
+      p = Math.max(6, Math.min(92, p)); var d = Math.abs(p - curPct()); if (d < 1) return 0;
       var sec_ = Math.max(.4, d * (speed || .07));
       wrap.style.transition = 'left ' + sec_ + 's linear'; room.classList.add('walk'); wrap.style.left = p + '%';
       clearTimeout(tWalk); tWalk = setTimeout(function () { room.classList.remove('walk'); }, sec_ * 1000);
@@ -6086,9 +6124,10 @@ async function pickGroqModel() {
       say(mood > 85 ? 'Purr purr... Mimo sayang sekali padamu!' : 'Purr... Mimo suka dielus.');
     }
     function feed() {
+      if (hunger > 92) { say('Mimo masih kenyang. Nanti ya!'); return; }
       setSleep(false); var f = document.createElement('span'); f.className = 'cat-fish'; f.textContent = '🐟';
       f.style.left = (wrap.offsetLeft - 8) + 'px'; f.style.bottom = '4%'; room.appendChild(f); say('Mimo mengendus ikannya...');
-      setTimeout(function () { f.remove(); setMood(12); addLove(2); fx('😋', 2); meow(); room.classList.add('happy'); setTimeout(function () { room.classList.remove('happy'); }, 1500); say('Nyam nyam! Mimo kenyang.'); }, 850);
+      setTimeout(function () { f.remove(); setMood(12); hunger = Math.min(100, hunger + 30); stat(); addLove(2); fx('😋', 2); meow(); room.classList.add('happy'); setTimeout(function () { room.classList.remove('happy'); }, 1500); say('Nyam nyam! Mimo kenyang.'); }, 850);
     }
     function toggleSleep() { var on = !has('sleep'); setSleep(on); if (on) { stopPlay(); fx('💤', 3); say('Zzz... Mimo tertidur.'); } else say('Mimo bangun dan menguap.'); }
     function togglePlay() {
@@ -6107,6 +6146,18 @@ async function pickGroqModel() {
         }, wait);
       })();
     }
+
+    var HOME = 89, ACCS = ['', 'hat', 'bow', 'glass'], ACCN = ['tanpa aksesori', 'topi pesta', 'pita', 'kacamata hitam'];
+    try { acc = parseInt(localStorage.getItem('galtech_cat_acc'), 10) || 0; } catch (e) {}
+    function applyAcc() { room.dataset.acc = ACCS[acc]; }
+    function gaya() { acc = (acc + 1) % ACCS.length; applyAcc(); try { localStorage.setItem('galtech_cat_acc', acc); } catch (e) {} fx('✨', 2); say('Gaya baru: ' + ACCN[acc] + '!'); }
+    function stat() { var face = mood < 25 ? '😿' : mood < 60 ? '😺' : mood < 85 ? '😸' : '😻'; $('catStat').textContent = face + ' ' + Math.round(mood) + '%  🍖 ' + Math.round(hunger) + '%'; }
+    function trick() {
+      if (has('sleep')) { say('Mimo sedang tidur...'); return; } stopPlay();
+      var k = Math.random() < .5 ? 't-flip' : 't-spin'; room.classList.remove('t-flip', 't-spin'); void room.offsetWidth; room.classList.add(k);
+      setTimeout(function () { room.classList.remove(k); }, 1000); addLove(1); setMood(4); fx('🌟', 3); meow(); say(k === 't-flip' ? 'Salto! Ta-da!' : 'Berputar! Ta-da!');
+    }
+    applyAcc();
 
     // ---- pointer: lihat, laser, elus (ketuk) atau angkat (seret) ----
     function look(x, y) {
@@ -6146,13 +6197,13 @@ async function pickGroqModel() {
     }
     room.addEventListener('pointerup', endDrag); room.addEventListener('pointercancel', endDrag);
     wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); } });
-    $('catPet').onclick = pet; $('catFeed').onclick = feed; bPlay.onclick = togglePlay; bSleep.onclick = toggleSleep; $('catBall').onclick = ball;
+    $('catPet').onclick = pet; $('catFeed').onclick = feed; bPlay.onclick = togglePlay; bSleep.onclick = toggleSleep; $('catBall').onclick = ball; $('catTrick').onclick = trick; $('catAcc').onclick = gaya;
 
     // ---- hidup sendiri: jalan-jalan, menyapa, bereaksi pada waktu dan hujan ----
     var CHAT = ['Meong~', 'Mimo mengamati burung di langit.', 'Rumahnya hangat ya.', 'Mimo mau main!', 'Panel suryanya bekerja bagus.'];
     function wander() {
       if (!has('sleep') && !has('play') && !drag && !ballOn) {
-        if (raining) walkTo(38 + Math.random() * 24); else if (Math.random() < .75) walkTo(8 + Math.random() * 82);
+        if (raining) walkTo(HOME); else if (Math.random() < .75) walkTo(8 + Math.random() * 76);
         if (Math.random() < .3) say(CHAT[Math.floor(Math.random() * CHAT.length)]);
       }
       setTimeout(wander, 6000 + Math.random() * 6000);
@@ -6161,13 +6212,54 @@ async function pickGroqModel() {
       var p = sec.classList.contains('phase-night') ? 'night' : (sec.classList.contains('phase-dusk') ? 'dusk' : 'day');
       if (p !== phase) {
         var first = !phase; phase = p;
-        if (p === 'night') { setSleep(true); if (!first) say('Sudah malam. Mimo tidur.'); } else { setSleep(false); if (!first) say(p === 'day' ? 'Pagi! Mimo sudah bangun.' : 'Senja yang indah...'); }
+        if (p === 'night') { if (first) { wrap.style.left = HOME + '%'; setSleep(true); } else { var dd = Math.abs(curPct() - HOME); walkTo(HOME); say('Sudah malam. Mimo pulang ke rumahnya.'); setTimeout(function () { setSleep(true); fx('💤', 3); }, dd * 70 + 600); } } else { setSleep(false); if (!first) say(p === 'day' ? 'Pagi! Mimo sudah bangun.' : 'Senja yang indah...'); }
       }
       var c = ($('wxCond') || {}).textContent || '', r = /hujan|gerimis|badai|petir/i.test(c);
-      if (r !== raining) { raining = r; if (!has('sleep')) { if (r) { walkTo(46); say('Hujan! Mimo berteduh dekat rumah.'); } else say('Hujannya reda. Mimo senang.'); } }
+      if (r !== raining) { raining = r; if (!has('sleep')) { if (r) { walkTo(HOME); say('Hujan! Mimo berteduh di rumahnya.'); } else say('Hujannya reda. Mimo senang.'); } }
     }
-    showLove(); sync(); setInterval(sync, 15000); setTimeout(wander, 5000);
-    setInterval(function () { setMood(-1); if (mood < 25 && !has('sleep')) say('Mimo bosan. Ajak main atau beri makan.'); }, 8000);
+    showLove(); stat(); sync(); setInterval(sync, 15000); setTimeout(wander, 5000);
+    setInterval(function () { setMood(-1); hunger = Math.max(0, hunger - 1); stat(); if (has('sleep')) return; if (hunger < 25) say('Mimo lapar... beri makan ya.'); else if (mood < 25) say('Mimo bosan. Ajak main.'); }, 8000);
+  })();
+  </script>
+  <script>
+  /* Hiasan rumah: kincir angin, lampu hias atap, kebun bunga, kupu-kupu */
+  (function () {
+    var NS = 'http://www.w3.org/2000/svg', front = document.getElementById('frontLife'), host = document.getElementById('hzPanels'), hg = document.getElementById('houseG');
+    if (!front || !host || document.getElementById('houseExtra')) return;
+    function mk(tag, a, p) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+    var sd = 7; function rnd() { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }
+
+    // Kincir angin di belakang rumah (energi angin melengkapi panel surya)
+    var t = mk('g', { id: 'houseExtra', class: 'turbine' });
+    mk('polygon', { points: '236,198 240,198 239.2,118 236.8,118', fill: '#d5dde8' }, t);
+    var bl = mk('g', { class: 'turb-blades', style: 'transform-origin:238px 116px' }, t);
+    [0, 120, 240].forEach(function (d) {
+      var a = (d - 90) * Math.PI / 180;
+      mk('path', { d: 'M238 116 L' + (238 + Math.cos(a) * 28).toFixed(1) + ' ' + (116 + Math.sin(a) * 28).toFixed(1), stroke: '#f1f5f9', 'stroke-width': 2.6, 'stroke-linecap': 'round' }, bl);
+    });
+    mk('circle', { cx: 238, cy: 116, r: 3, fill: '#94a3b8' }, t);
+    host.insertBefore(t, hg || null);
+
+    // Lampu hias di tepi atap: menyala saat senja dan malam
+    var lights = mk('g', { class: 'fairy' }, front), cols = ['#ff7aa8', '#ffd36b', '#7ad7ff', '#9dff9d'], n = 0;
+    mk('path', { d: 'M288 122 L400 92 L512 122', fill: 'none', stroke: 'rgba(0,0,0,.35)', 'stroke-width': .8 }, lights);
+    [[288, 122, 112, -30], [400, 92, 112, 30]].forEach(function (s) {
+      for (var i = 0; i < 9; i++) { var tt = (i + .5) / 9; mk('circle', { cx: s[0] + s[2] * tt, cy: s[1] + s[3] * tt + 1.6, r: 1.9, fill: cols[n % 4], class: 'fl-b', style: 'animation-delay:' + (-(n * .37)).toFixed(2) + 's' }, lights); n++; }
+    });
+
+    // Kebun bunga di depan dinding rumah
+    var fl = mk('g', { class: 'garden' }, front), fc = ['#ff7aa8', '#ffd36b', '#ffffff', '#c9a0ff'];
+    for (var i = 0; i < 19; i++) {
+      var x = 304 + i * 10.2 + rnd() * 3, h = 5 + rnd() * 5, g = mk('g', { class: 'flw', style: 'animation-delay:' + (-rnd() * 3).toFixed(1) + 's' }, fl);
+      mk('line', { x1: x, y1: 193, x2: x, y2: 193 - h, stroke: '#3d8b4e', 'stroke-width': 1 }, g);
+      mk('circle', { cx: x, cy: 193 - h, r: 2.3, fill: fc[i % 4] }, g); mk('circle', { cx: x, cy: 193 - h, r: .8, fill: '#fff3b0' }, g);
+    }
+
+    // Kupu-kupu di siang hari
+    [[330, 150, 0], [470, 160, -5]].forEach(function (b) {
+      var g = mk('g', { transform: 'translate(' + b[0] + ',' + b[1] + ')' }, front), d = mk('g', { class: 'bfly', style: 'animation-delay:' + b[2] + 's' }, g);
+      mk('ellipse', { cx: -2, cy: 0, rx: 2.6, ry: 1.7, fill: '#ff9ecb', class: 'bw' }, d); mk('ellipse', { cx: 2, cy: 0, rx: 2.6, ry: 1.7, fill: '#ffb86b', class: 'bw' }, d);
+    });
   })();
   </script>
 </body>
