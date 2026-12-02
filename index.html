@@ -1304,6 +1304,16 @@
     @keyframes bflap { from { transform: scaleY(1); } to { transform: scaleY(.2); } }
     @keyframes catFlip { 0% { transform: translateY(0); rotate: 0deg; } 45% { transform: translateY(-46px); rotate: 180deg; } 100% { transform: translateY(0); rotate: 360deg; } }
     @keyframes catSpinY { to { transform: perspective(300px) rotateY(360deg); } }
+
+    /* Panel kontrol Mimo di bawah pemandangan agar tidak menutupi rumah */
+    #sec-sky > .cat-tools { position: static; display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 8px; max-width: none; padding: 2px 0 16px; }
+    #sec-sky > .cat-tools .cat-tool { color: var(--text-primary); background: var(--btn-bg); border-color: var(--panel-border); backdrop-filter: none; -webkit-backdrop-filter: none; }
+    #sec-sky > .cat-tools .cat-tool[aria-pressed="true"] { background: var(--c-cyan); color: #06121c; border-color: transparent; }
+    #sec-sky > .cat-tools .cat-love { color: var(--text-primary); background: color-mix(in srgb, var(--c-pink) 22%, transparent); border-color: color-mix(in srgb, var(--c-pink) 45%, transparent); }
+    #sec-sky > .cat-tools .cat-stat { background: var(--sub-bg); border-color: var(--sub-border); }
+
+    #skyHero.talk #catHead { animation: catTalk .2s ease-in-out 4; }
+    @keyframes catTalk { 50% { scale: 1.05 .96; } }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -1677,6 +1687,7 @@
             </g>
           </svg>
       </div>
+      </div>
       <div class="cat-tools" role="group" aria-label="Main dengan Mimo">
         <span id="catLove" class="cat-love" title="Tingkat sayang Mimo">❤ 0</span>
         <span id="catStat" class="cat-love cat-stat" title="Suasana hati dan kenyang">😸 60%</span>
@@ -1687,7 +1698,6 @@
         <button type="button" id="catBall" class="cat-tool">Bola</button>
         <button type="button" id="catPlay" class="cat-tool" aria-pressed="false">Laser</button>
         <button type="button" id="catSleep" class="cat-tool" aria-pressed="false">Tidur</button>
-      </div>
       </div>
       <div class="wx-solar">
         <div class="wx-solar-top"><span>Potensi tenaga surya sekarang</span><b id="wxSolarLbl">--</b></div>
@@ -6087,16 +6097,45 @@ async function pickGroqModel() {
 
     function say(t) { bubble.textContent = t; bubble.classList.add('show'); clearTimeout(tMsg); tMsg = setTimeout(function () { bubble.classList.remove('show'); }, 3600); }
     function setMood(d) { mood = Math.max(0, Math.min(100, mood + d)); stat(); }
-    function meow() {
+    function sfxOk() { return typeof sfxEnabled === 'undefined' || sfxEnabled; }
+    function ac() { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
+    // Meong: gelombang gigi gergaji + dua filter formant, nada naik lalu turun, dengan getar halus
+    function meow(kind) {
+      room.classList.add('talk'); setTimeout(function () { room.classList.remove('talk'); }, 800);
+      if (!sfxOk()) return;
       try {
-        if (typeof sfxEnabled !== 'undefined' && !sfxEnabled) return;
-        ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
-        var o = ctx.createOscillator(), g = ctx.createGain(), t = ctx.currentTime;
-        o.type = 'triangle'; o.frequency.setValueAtTime(520, t); o.frequency.exponentialRampToValueAtTime(900, t + .15); o.frequency.exponentialRampToValueAtTime(420, t + .5);
-        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.12, t + .05); g.gain.exponentialRampToValueAtTime(.0001, t + .5);
-        o.connect(g); g.connect(ctx.destination); o.start(t); o.stop(t + .52);
+        var c = ac(), t = c.currentTime, dur = kind === 1 ? .38 : kind === 2 ? 1.05 : .7, base = 440 + Math.random() * 140;
+        var o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
+        o.type = 'sawtooth';
+        o.frequency.setValueAtTime(base * .85, t); o.frequency.linearRampToValueAtTime(base * 1.4, t + dur * .32); o.frequency.exponentialRampToValueAtTime(base * .65, t + dur);
+        lfo.frequency.value = 6; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.frequency);
+        f1.type = 'bandpass'; f1.Q.value = 5; f1.frequency.setValueAtTime(750, t); f1.frequency.linearRampToValueAtTime(1500, t + dur * .35); f1.frequency.linearRampToValueAtTime(850, t + dur);
+        f2.type = 'bandpass'; f2.Q.value = 7; f2.frequency.value = 2600;
+        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .07); g.gain.setValueAtTime(.3, t + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
+        o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(c.destination);
+        o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05);
       } catch (e) {}
     }
+    // Dengkur: derau frekuensi rendah yang diputus-putus sekitar 25 kali per detik
+    var purrN = null;
+    function purrStart() {
+      if (!sfxOk() || purrN) return;
+      try {
+        var c = ac(), n = c.createBufferSource(), buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0), i;
+        for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
+        n.buffer = buf; n.loop = true;
+        var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 190; bp.Q.value = .8;
+        var am = c.createGain(); am.gain.value = .5; var lfo = c.createOscillator(); lfo.frequency.value = 25; var lg = c.createGain(); lg.gain.value = .5; lfo.connect(lg); lg.connect(am.gain);
+        var out = c.createGain(); out.gain.setValueAtTime(0, c.currentTime); out.gain.linearRampToValueAtTime(3, c.currentTime + .4);
+        n.connect(bp); bp.connect(am); am.connect(out); out.connect(c.destination); n.start(); lfo.start(); purrN = { n: n, lfo: lfo, out: out };
+      } catch (e) {}
+    }
+    function purrStop() {
+      if (!purrN) return; var p = purrN; purrN = null;
+      try { p.out.gain.cancelScheduledValues(ctx.currentTime); p.out.gain.setTargetAtTime(0, ctx.currentTime, .15); } catch (e) {}
+      setTimeout(function () { try { p.n.stop(); p.lfo.stop(); } catch (e) {} }, 800);
+    }
+    var tPurrSnd, MEOWS = ['Meong~', 'Miaaw!', 'Nyaa~', 'Meooong!'];
     function fx(emoji, n) {
       var r = wrap.getBoundingClientRect(), b = room.getBoundingClientRect();
       for (var i = 0; i < n; i++) {
@@ -6118,9 +6157,9 @@ async function pickGroqModel() {
     function stopPlay() { room.classList.remove('play'); bPlay.setAttribute('aria-pressed', 'false'); }
 
     function pet() {
-      setSleep(false); setMood(8); addLove(1); fx('💗', 3); meow();
+      setSleep(false); setMood(8); addLove(1); fx('💗', 3); if (Math.random() < .6) meow(Math.random() < .5 ? 0 : 1); purrStart(); clearTimeout(tPurrSnd); tPurrSnd = setTimeout(purrStop, 2800);
       room.classList.add('purr', 'happy'); clearTimeout(tPurr); clearTimeout(tHappy);
-      tPurr = setTimeout(function () { room.classList.remove('purr'); }, 1500); tHappy = setTimeout(function () { room.classList.remove('happy'); }, 1700);
+      tPurr = setTimeout(function () { room.classList.remove('purr'); }, 2800); tHappy = setTimeout(function () { room.classList.remove('happy'); }, 1700);
       say(mood > 85 ? 'Purr purr... Mimo sayang sekali padamu!' : 'Purr... Mimo suka dielus.');
     }
     function feed() {
@@ -6129,7 +6168,7 @@ async function pickGroqModel() {
       f.style.left = (wrap.offsetLeft - 8) + 'px'; f.style.bottom = '4%'; room.appendChild(f); say('Mimo mengendus ikannya...');
       setTimeout(function () { f.remove(); setMood(12); hunger = Math.min(100, hunger + 30); stat(); addLove(2); fx('😋', 2); meow(); room.classList.add('happy'); setTimeout(function () { room.classList.remove('happy'); }, 1500); say('Nyam nyam! Mimo kenyang.'); }, 850);
     }
-    function toggleSleep() { var on = !has('sleep'); setSleep(on); if (on) { stopPlay(); fx('💤', 3); say('Zzz... Mimo tertidur.'); } else say('Mimo bangun dan menguap.'); }
+    function toggleSleep() { var on = !has('sleep'); setSleep(on); if (on) { stopPlay(); fx('💤', 3); say('Zzz... Mimo tertidur.'); } else { say('Mimo bangun dan menguap.'); meow(2); } }
     function togglePlay() {
       if (has('play')) { stopPlay(); say('Main laser selesai.'); return; }
       setSleep(false); room.classList.add('play'); bPlay.setAttribute('aria-pressed', 'true'); say('Gerakkan kursor atau ketuk langit, Mimo akan mengejar titik merah!');
@@ -6173,13 +6212,13 @@ async function pickGroqModel() {
         try { room.setPointerCapture(e.pointerId); } catch (er) {} return;
       }
       if (!has('play') || e.target.closest('button,input,select,a,label')) return;
-      placeDot(e); walkTo((e.clientX - room.getBoundingClientRect().left) / room.clientWidth * 100, .03); jump(); setMood(5); fx('✨', 2); say('Hap! Mimo menerkam titik merah.');
+      placeDot(e); walkTo((e.clientX - room.getBoundingClientRect().left) / room.clientWidth * 100, .03); jump(); setMood(5); fx('✨', 2); meow(1); say('Hap! Mimo menerkam titik merah.');
     });
     room.addEventListener('pointermove', function (e) {
       look(e.clientX, e.clientY);
       if (drag) {
         var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
-        if (!drag.moved && Math.hypot(dx, dy) > 6) { drag.moved = true; setSleep(false); room.classList.add('held'); wrap.style.transition = 'none'; say('Eh! Mimo diangkat!'); }
+        if (!drag.moved && Math.hypot(dx, dy) > 6) { drag.moved = true; setSleep(false); room.classList.add('held'); wrap.style.transition = 'none'; purrStop(); meow(1); say('Eh! Mimo diangkat!'); }
         if (drag.moved) {
           var b = room.getBoundingClientRect();
           wrap.style.left = Math.max(5, Math.min(92, (e.clientX - b.left) / b.width * 100)) + '%';
@@ -6204,7 +6243,7 @@ async function pickGroqModel() {
     function wander() {
       if (!has('sleep') && !has('play') && !drag && !ballOn) {
         if (raining) walkTo(HOME); else if (Math.random() < .75) walkTo(8 + Math.random() * 76);
-        if (Math.random() < .3) say(CHAT[Math.floor(Math.random() * CHAT.length)]);
+        if (Math.random() < .3) { var ci = Math.floor(Math.random() * CHAT.length); say(CHAT[ci]); if (ci === 0) meow(Math.random() < .5 ? 0 : 2); }
       }
       setTimeout(wander, 6000 + Math.random() * 6000);
     }
@@ -6212,13 +6251,13 @@ async function pickGroqModel() {
       var p = sec.classList.contains('phase-night') ? 'night' : (sec.classList.contains('phase-dusk') ? 'dusk' : 'day');
       if (p !== phase) {
         var first = !phase; phase = p;
-        if (p === 'night') { if (first) { wrap.style.left = HOME + '%'; setSleep(true); } else { var dd = Math.abs(curPct() - HOME); walkTo(HOME); say('Sudah malam. Mimo pulang ke rumahnya.'); setTimeout(function () { setSleep(true); fx('💤', 3); }, dd * 70 + 600); } } else { setSleep(false); if (!first) say(p === 'day' ? 'Pagi! Mimo sudah bangun.' : 'Senja yang indah...'); }
+        if (p === 'night') { if (first) { wrap.style.left = HOME + '%'; setSleep(true); } else { var dd = Math.abs(curPct() - HOME); walkTo(HOME); say('Sudah malam. Mimo pulang ke rumahnya.'); setTimeout(function () { setSleep(true); fx('💤', 3); }, dd * 70 + 600); } } else { setSleep(false); if (!first) { say(p === 'day' ? 'Pagi! Mimo sudah bangun.' : 'Senja yang indah...'); if (p === 'day') meow(2); } }
       }
       var c = ($('wxCond') || {}).textContent || '', r = /hujan|gerimis|badai|petir/i.test(c);
       if (r !== raining) { raining = r; if (!has('sleep')) { if (r) { walkTo(HOME); say('Hujan! Mimo berteduh di rumahnya.'); } else say('Hujannya reda. Mimo senang.'); } }
     }
     showLove(); stat(); sync(); setInterval(sync, 15000); setTimeout(wander, 5000);
-    setInterval(function () { setMood(-1); hunger = Math.max(0, hunger - 1); stat(); if (has('sleep')) return; if (hunger < 25) say('Mimo lapar... beri makan ya.'); else if (mood < 25) say('Mimo bosan. Ajak main.'); }, 8000);
+    setInterval(function () { setMood(-1); hunger = Math.max(0, hunger - 1); stat(); if (has('sleep')) return; if (hunger < 25) { say('Mimo lapar... beri makan ya.'); meow(2); } else if (mood < 25) { say('Mimo bosan. Ajak main.'); meow(1); } }, 8000);
   })();
   </script>
   <script>
