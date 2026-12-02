@@ -1314,6 +1314,12 @@
 
     #skyHero.talk #catHead { animation: catTalk .2s ease-in-out 4; }
     @keyframes catTalk { 50% { scale: 1.05 .96; } }
+
+    /* Angka tegangan selalu muat di dalam ring baterai */
+    html body .hero-ring { container-type: inline-size; }
+    html body .hero-ring .hero-volt { font-size: clamp(1.2rem, 2.2vw, 1.8rem); font-size: 13cqw; white-space: nowrap; line-height: 1; letter-spacing: -0.04em; }
+    html body .hero-ring-center { padding: 0 14%; text-align: center; }
+    html body .hero-ring-label { white-space: nowrap; font-size: clamp(10.5px, 5cqw, 12.5px); }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
