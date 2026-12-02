@@ -6388,5 +6388,198 @@ async function pickGroqModel() {
     }
   })();
   </script>
+  <style>
+    /* ================= RUMAH UTAMA MODERN GAYA REFERENSI (kubus charcoal, kaca besar, dek kayu) ================= */
+    #sec-sky #hzPanels, #sec-sky #frontLife, #sec-sky #hzLamps { transform-origin: 400px 196px; transform: scale(2.5); }
+    #sec-sky { --n-wall:#2d3239; --n-seam:rgba(0,0,0,.5); --n-slab:#3b414b; --n-cap:#e6eaf0; --n-plinth:#555d69; --n-deck:#8e6c4a; --n-deckl:rgba(0,0,0,.28); --n-grass:#4f8f50; --n-shrub:#3f7d45; --n-conc:#b8bec6; --n-dark:#1c2027; --n-plant:#4aa264; --n-hedge:#2b6a44; --n-hedge2:#3a8456; --n-con:#245a3a; --n-con2:#2f7048; }
+    #sec-sky.phase-dusk { --n-wall:#2b2a3b; --n-slab:#373646; --n-cap:#bdb8cb; --n-plinth:#4a4b5c; --n-deck:#725740; --n-grass:#3c6a45; --n-shrub:#32593c; --n-conc:#918fa3; --n-plant:#3a8556; --n-hedge:#24543b; --n-hedge2:#2e6a49; --n-con:#1d4a35; --n-con2:#265a41; }
+    #sec-sky.phase-night { --n-wall:#151922; --n-slab:#1e232d; --n-cap:#7a8396; --n-plinth:#2c323d; --n-deck:#3d2f23; --n-grass:#1c3a28; --n-shrub:#17301f; --n-conc:#4e5566; --n-dark:#0e1117; --n-plant:#1f5a37; --n-hedge:#0f2d1d; --n-hedge2:#143a26; --n-con:#0c261a; --n-con2:#113322; }
+    #houseG .n-x, #frontLife .n-x, #hzPanels .n-x { pointer-events: none; }
+    .n-wall { fill: var(--n-wall); transition: fill 1.5s ease; }
+    .n-seam { stroke: var(--n-seam); stroke-width: .35; fill: none; }
+    .n-hi { fill: #fff; opacity: .035; }
+    .n-ao { fill: #000; opacity: .38; }
+    .n-slab { fill: var(--n-slab); transition: fill 1.5s ease; }
+    .n-cap { fill: var(--n-cap); transition: fill 1.5s ease; }
+    .n-plinth { fill: var(--n-plinth); }
+    .n-thr { fill: #151820; }
+    .n-frame { fill: none; stroke: #0b0d11; stroke-width: 1.7; }
+    .n-mull { stroke: #0b0d11; stroke-width: .9; }
+    .n-refl { fill: #bfe3ff; opacity: .10; }
+    #sec-sky.phase-dusk .n-refl { opacity: .07; } #sec-sky.phase-night .n-refl { opacity: .04; }
+    .n-garage-l { stroke: rgba(255,255,255,.14); stroke-width: .5; }
+    .n-led { fill: #ffd9a0; opacity: .15; transition: opacity .8s; }
+    .n-sconce { fill: #ffe7b0; opacity: .25; transition: opacity .8s; }
+    #sec-sky.phase-dusk .n-led, #sec-sky.phase-dusk .n-sconce { opacity: .9; }
+    #sec-sky.phase-night .n-led, #sec-sky.phase-night .n-sconce { opacity: 1; filter: drop-shadow(0 0 3px #ffd36b); }
+    .n-doorglass { fill: rgba(20,32,42,.88); }
+    .n-doorglow { fill: #ffd9a0; opacity: 0; transition: opacity .8s; }
+    #sec-sky.phase-dusk .n-doorglow { opacity: .45; } #sec-sky.phase-night .n-doorglow { opacity: .8; }
+    .n-handle { fill: #dfe5ec; }
+    .n-plaque { fill: #e9eef5; } .n-plaque-t { fill: #1a212c; font: 800 3.4px Arial, sans-serif; text-anchor: middle; }
+    .n-deck { fill: var(--n-deck); transition: fill 1.5s ease; }
+    .n-deckl { stroke: var(--n-deckl); stroke-width: .45; }
+    .n-deckhi { fill: #fff; opacity: .10; }
+    .n-deckshadow { fill: #000; opacity: .28; }
+    .n-grass { fill: var(--n-grass); } .n-shrub { fill: var(--n-shrub); }
+    .n-blade { stroke: var(--n-plant); stroke-width: .5; fill: none; }
+    .n-conc { fill: var(--n-conc); } .n-conchi { fill: #fff; opacity: .25; }
+    .n-dark { fill: var(--n-dark); } .n-plant { fill: var(--n-plant); }
+    .n-hedge { fill: var(--n-hedge); } .n-hedge2 { fill: var(--n-hedge2); }
+    .n-con { fill: var(--n-con); } .n-con2 { fill: var(--n-con2); }
+  </style>
+  <script>
+  /* Rumah utama modern: kubus charcoal 2 lantai, kaca besar, atap datar + panel surya, dek kayu, pagar tanaman, bangku beton */
+  (function () {
+    var NS = 'http://www.w3.org/2000/svg';
+    function build() {
+      var H = document.getElementById('houseG'), front = document.getElementById('frontLife'), host = document.getElementById('hzPanels');
+      if (!H || !front || !host) return false;
+      var rooms = H.querySelectorAll('.room');
+      if (rooms.length < 8) return false;
+      if (H.querySelector('.n-x')) return true;
+
+      function el(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); e.setAttribute('class', ((a['class'] || '') + ' n-x').trim()); return e; }
+      var firstRoom = rooms[0];
+      function bg(tag, a) { var e = el(tag, a); H.insertBefore(e, firstRoom); return e; }   // di belakang ruangan
+      function ov(tag, a) { var e = el(tag, a); H.appendChild(e); return e; }               // di depan ruangan
+
+      // 1) sembunyikan rumah lama (ruangan, panel atap, cahaya tetap dipakai)
+      Array.prototype.slice.call(H.children).forEach(function (c) {
+        if (c.classList.contains('room') || c.classList.contains('roofpanel') || c.id === 'houseGlow') return;
+        c.classList.add('m-hide');
+      });
+      Array.prototype.slice.call(front.children).forEach(function (c) {
+        if (c.tagName === 'g' && !c.classList.contains('garden')) return;           // kunang-kunang & kupu-kupu tetap
+        c.classList.add('m-hide');
+      });
+      host.querySelectorAll('.tree').forEach(function (t) { var r = t.querySelector('rect.trunk'); if (r && Math.abs(parseFloat(r.getAttribute('x')) - 558.2) < 2.5) t.classList.add('m-hide'); });
+      var glow = document.getElementById('houseGlow'); if (glow) { glow.setAttribute('cx', 408); glow.setAttribute('cy', 168); glow.setAttribute('rx', 195); glow.setAttribute('ry', 88); }
+      // bukit depan diratakan di sekitar rumah supaya dasar rumah & dek terlihat utuh
+      var hill = document.querySelector('.hill-f'); if (hill) hill.setAttribute('d', 'M0 200 L0 196 C120 184 220 200 262 192 L548 192 C600 188 640 190 680 194 S760 196 800 190 L800 215 L0 215 Z');
+
+      // 2) ruangan dipindah ke jendela kaca besar (4 atas, 4 bawah), lampu 1-8 tetap sama
+      var FX = [332, 374, 416, 458], WW = 40, WH = 25.5, UY = 136, LY = 173, S = 0.85;
+      rooms.forEach(function (r, i) { var x = FX[i % 4], y = i < 4 ? UY : LY; r.setAttribute('transform', 'translate(' + x + ',' + y + ') scale(' + S + ')'); });
+
+      // 3) massa bangunan: lantai bawah (lebih lebar) + kubus lantai atas yang masuk ke dalam
+      bg('rect', { x: 298, y: 168, width: 216, height: 34, class: 'n-wall' });
+      bg('rect', { x: 326, y: 130, width: 178, height: 34, class: 'n-wall' });
+      // panel cladding: sambungan vertikal + beberapa panel lebih terang
+      for (var x1 = 298; x1 < 514; x1 += 9) bg('line', { x1: x1, y1: 168, x2: x1, y2: 202, class: 'n-seam' });
+      for (var x2 = 326; x2 < 504; x2 += 11) bg('line', { x1: x2, y1: 130, x2: x2, y2: 164, class: 'n-seam' });
+      bg('line', { x1: 326, y1: 147, x2: 504, y2: 147, class: 'n-seam' });
+      var sd = 5; function rnd() { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }
+      for (var p = 0; p < 16; p++) { var px = 298 + Math.floor(rnd() * 24) * 9; bg('rect', { x: px, y: 168, width: 9, height: 34, class: 'n-hi' }); }
+      for (var q = 0; q < 10; q++) { var qx = 326 + Math.floor(rnd() * 16) * 11; bg('rect', { x: qx, y: 130, width: 11, height: 34, class: 'n-hi' }); }
+      bg('rect', { x: 298, y: 168, width: 216, height: 3, class: 'n-ao' });
+      // pelat antar-lantai + atap datar dengan tepi putih tipis
+      bg('rect', { x: 320, y: 163.5, width: 190, height: 4.5, class: 'n-slab' });
+      bg('rect', { x: 320, y: 163.5, width: 190, height: .8, class: 'n-cap' });
+      bg('rect', { x: 322, y: 125, width: 186, height: 5, class: 'n-slab' });
+      bg('rect', { x: 322, y: 124.3, width: 186, height: 1.3, class: 'n-cap' });
+      // fondasi
+      bg('rect', { x: 298, y: 198.5, width: 216, height: 3.5, class: 'n-plinth' });
+
+      // 4) kusen hitam, sekat kaca (3 panel), pantulan langit, ambang
+      for (var i = 0; i < 8; i++) {
+        var x = FX[i % 4], y = i < 4 ? UY : LY;
+        ov('rect', { x: x, y: y, width: WW, height: WH, fill: 'url(#dGlass)' });
+        ov('rect', { x: x, y: y, width: WW, height: WH, class: 'n-refl' });
+        ov('line', { x1: x + WW / 3, y1: y, x2: x + WW / 3, y2: y + WH, class: 'n-mull' });
+        ov('line', { x1: x + 2 * WW / 3, y1: y, x2: x + 2 * WW / 3, y2: y + WH, class: 'n-mull' });
+        if (i >= 4) { // pintu geser: gagang
+          ov('rect', { x: x + WW / 3 - 2.2, y: y + 11, width: .8, height: 5, class: 'n-handle' });
+          ov('rect', { x: x + 2 * WW / 3 + 1.4, y: y + 11, width: .8, height: 5, class: 'n-handle' });
+        }
+        ov('rect', { x: x, y: y, width: WW, height: WH, class: 'n-frame' });
+        if (i >= 4) ov('rect', { x: x - 1, y: y + WH, width: WW + 2, height: 2.6, class: 'n-thr' });
+        else ov('rect', { x: x - 1, y: y + WH, width: WW + 2, height: 1.6, class: 'n-thr' });
+      }
+      // pintu garasi (ruangan 8): panel seksional
+      for (var gl = 1; gl < 4; gl++) ov('line', { x1: FX[3], y1: LY + gl * 6.4, x2: FX[3] + WW, y2: LY + gl * 6.4, class: 'n-garage-l' });
+
+      // 5) sayap kiri: pintu masuk kaca, plakat nomor, lampu dinding
+      ov('rect', { x: 302, y: 172.5, width: 18, height: 27, rx: .4, fill: '#0b0d11' });
+      ov('rect', { x: 303.4, y: 174, width: 15.2, height: 24.5, class: 'n-doorglass' });
+      ov('rect', { x: 303.4, y: 174, width: 15.2, height: 24.5, class: 'n-doorglow' });
+      ov('rect', { x: 303.4, y: 174, width: 15.2, height: 24.5, fill: 'url(#dGlass)' });
+      ov('line', { x1: 311, y1: 174, x2: 311, y2: 198.5, class: 'n-mull' });
+      ov('rect', { x: 314.4, y: 183, width: .9, height: 7, rx: .4, class: 'n-handle' });
+      ov('rect', { x: 322.6, y: 187, width: 7, height: 4.6, rx: .6, class: 'n-plaque' });
+      var tx = ov('text', { x: 326.1, y: 190.4, class: 'n-plaque-t' }); tx.textContent = '89';
+      ov('circle', { cx: 324.5, cy: 180, r: 1.4, class: 'n-sconce' });
+      ov('rect', { x: 298, y: 168, width: 3, height: 34, class: 'n-seam', fill: 'none' });
+
+      // 6) strip LED di bawah pelat & tepi atap, lampu dinding kanan
+      ov('rect', { x: 328, y: 164.4, width: 174, height: 1, rx: .5, class: 'n-led' });
+      ov('rect', { x: 300, y: 168.4, width: 212, height: 1, rx: .5, class: 'n-led' });
+      [[507.5, 180], [507.5, 150]].forEach(function (c) { ov('circle', { cx: c[0], cy: c[1], r: 1.4, class: 'n-sconce' }); });
+
+      // 7) panel surya berjajar di atap datar + rel penyangga
+      ov('rect', { x: 330, y: 122.6, width: 176, height: 1.2, fill: '#7b8696' });
+      H.querySelectorAll('.roofpanel').forEach(function (pn, n) {
+        var cx = 338 + n * 23, cy = 119.2;
+        pn.setAttribute('x', cx - 9.5); pn.setAttribute('y', cy - 2.8); pn.setAttribute('width', 19); pn.setAttribute('height', 5.6);
+        pn.setAttribute('transform', 'rotate(-10 ' + cx + ' ' + cy + ')');
+        H.appendChild(pn);
+        ov('line', { x1: cx - 5, y1: cy + 2.4, x2: cx - 5, y2: 122.8, stroke: '#7b8696', 'stroke-width': .8 });
+        ov('line', { x1: cx + 5, y1: cy + .8, x2: cx + 5, y2: 122.8, stroke: '#7b8696', 'stroke-width': .8 });
+      });
+      // inverter di sayap kanan + kabel dari atap
+      ov('path', { d: 'M506.5 124 L506.5 177', class: 'wire' });
+      ov('rect', { x: 501, y: 177, width: 11, height: 14, rx: 1.4, class: 'inverter' });
+      ov('circle', { cx: 506.5, cy: 181, r: 1.2, class: 'inv-led' });
+
+      // 8) halaman: bayangan, petak rumput, dek kayu, batu pijakan, bangku beton + tanaman
+      var anchor = front.firstChild;
+      function fr(tag, a) { var e = el(tag, a); front.insertBefore(e, anchor); return e; }
+      fr('rect', { x: 326, y: 190.2, width: 176, height: 2.6, rx: 1, class: 'n-grass' });
+      for (var s = 0; s < 14; s++) fr('ellipse', { cx: 332 + s * 12.6, cy: 190.8, rx: 5.2, ry: 2.3, class: 'n-shrub' });
+      for (var b = 0; b < 40; b++) { var bx = 328 + b * 4.4 + rnd() * 2; fr('path', { d: 'M' + bx + ' 192.6 q-.3 -2.6 .8 -3.6', class: 'n-blade' }); }
+      // dek kayu
+      fr('rect', { x: 268, y: 192.6, width: 276, height: 12, class: 'n-deck' });
+      [194.6, 196.7, 199, 201.4, 204].forEach(function (yy) { fr('line', { x1: 268, y1: yy, x2: 544, y2: yy, class: 'n-deckl' }); });
+      var seams = [[192.6, 194.6], [194.6, 196.7], [196.7, 199], [199, 201.4], [201.4, 204]];
+      seams.forEach(function (sm, k) { for (var v = 0; v < 12; v++) { var vx = 272 + ((v * 23 + k * 11) % 270); fr('line', { x1: vx, y1: sm[0], x2: vx, y2: sm[1], class: 'n-deckl' }); } });
+      fr('rect', { x: 268, y: 192.6, width: 276, height: 1.6, class: 'n-deckshadow' });
+      fr('rect', { x: 268, y: 192.6, width: 276, height: .5, class: 'n-deckhi' });
+      // batu pijakan beton dari dek ke dalam taman
+      fr('rect', { x: 395, y: 190.9, width: 30, height: 1.7, rx: .5, class: 'n-conc' });
+      // bangku beton panjang dengan kotak tanaman hitam di sisi kanan
+      fr('rect', { x: 512, y: 183.5, width: 36, height: 9.4, class: 'n-conc' });
+      fr('rect', { x: 512, y: 183.5, width: 36, height: 1.2, class: 'n-conchi' });
+      fr('rect', { x: 514, y: 179.3, width: 32, height: 4.2, rx: .4, class: 'n-dark' });
+      [520, 527, 534, 541].forEach(function (cx2, n) { fr('ellipse', { cx: cx2, cy: 179, rx: 4.6, ry: 3.2 + (n % 2) * .8, class: 'n-plant' }); });
+
+      // 9) pagar tanaman rimbun di kiri dan kanan + pohon cemara tinggi (di belakang rumah)
+      function hb(cx, cy, rx, ry, cls) { var e = el('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, class: cls }); host.insertBefore(e, H); }
+      [[274, 176, 16, 20], [259, 185, 12, 13], [289, 187, 11, 12]].forEach(function (h) { hb(h[0], h[1], h[2], h[3], 'n-hedge'); });
+      [[270, 169, 9, 11], [285, 180, 6, 7], [258, 181, 6, 7]].forEach(function (h) { hb(h[0], h[1], h[2], h[3], 'n-hedge2'); });
+      [[554, 176, 14, 19], [568, 186, 12, 12], [541, 187, 10, 10]].forEach(function (h) { hb(h[0], h[1], h[2], h[3], 'n-hedge'); });
+      [[551, 169, 8, 10], [566, 181, 6, 7]].forEach(function (h) { hb(h[0], h[1], h[2], h[3], 'n-hedge2'); });
+      var cxn = 588;
+      for (var t = 0; t < 4; t++) {
+        var base = 195 - t * 12, w = 14 - t * 2.4;
+        var pg = el('polygon', { points: (cxn - w) + ',' + base + ' ' + cxn + ',' + (base - 20) + ' ' + (cxn + w) + ',' + base, class: t % 2 ? 'n-con2' : 'n-con' });
+        host.insertBefore(pg, H);
+      }
+      return true;
+    }
+
+    // gradien kaca (dipakai jendela & pintu)
+    function defsInit() {
+      var svg = document.querySelector('.sun-svg'); if (!svg) return;
+      var defs = svg.querySelector('defs');
+      if (defs && !document.getElementById('dGlass')) {
+        var g1 = document.createElementNS(NS, 'linearGradient'); g1.id = 'dGlass'; g1.setAttribute('x1', 0); g1.setAttribute('y1', 0); g1.setAttribute('x2', 1); g1.setAttribute('y2', 1);
+        g1.innerHTML = '<stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".2"/>';
+        defs.appendChild(g1);
+      }
+    }
+    function go() { defsInit(); return build(); }
+    if (!go()) { document.addEventListener('DOMContentLoaded', go); window.addEventListener('load', function () { setTimeout(go, 200); }); }
+  })();
+  </script>
 </body>
 </html>
