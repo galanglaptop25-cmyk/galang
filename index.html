@@ -1239,17 +1239,7 @@
 
     /* ================= RUMAH DI PEMANDANGAN + PERCANTIK CUACA & MATAHARI ================= */
     #skyHero .cat-wrap { width: clamp(54px, 8vw, 90px); bottom: 3%; }
-    .sky-house { position: absolute; z-index: 4; right: 6%; bottom: 3%; width: clamp(110px, 21vw, 240px); height: auto; pointer-events: none; overflow: visible;
       --hw: #f4e4cf; --hr: #b4533a; --hwin: #a9d8f7; --hdoor: #7a4b2d; --hglow: transparent; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
-    #sec-sky.phase-dusk .sky-house { --hw: #d9b9a8; --hr: #8e3f45; --hwin: #ffe08a; --hdoor: #5a3a2c; --hglow: rgba(255,200,90,.55); }
-    #sec-sky.phase-night .sky-house { --hw: #6d6a85; --hr: #3f3452; --hwin: #ffd36b; --hdoor: #3b2c3a; --hglow: rgba(255,200,90,.8); }
-    .sky-house .h-wall { fill: var(--hw); } .sky-house .h-roof { fill: var(--hr); } .sky-house .h-chim { fill: var(--hr); filter: brightness(.85); }
-    .sky-house .h-door { fill: var(--hdoor); } .sky-house .h-panel { fill: #2f5d9b; stroke: #9cc4ee; stroke-width: 1.4; }
-    .sky-house .h-win { fill: var(--hwin); filter: drop-shadow(0 0 6px var(--hglow)); transition: fill .8s ease; }
-    .house-smoke circle { fill: #fff; opacity: 0; animation: houseSmoke 5s ease-out infinite; }
-    .house-smoke circle:nth-child(2) { animation-delay: 1.7s; } .house-smoke circle:nth-child(3) { animation-delay: 3.3s; }
-    #sec-sky.phase-night .house-smoke circle { fill: #cfd6ff; }
-    @keyframes houseSmoke { 0% { opacity: .55; transform: translate(0, 0) scale(.6); } 100% { opacity: 0; transform: translate(10px, -36px) scale(1.9); } }
     #skyHero .cat-tools { position: relative; right: auto; bottom: auto; justify-content: center; max-width: none; padding: 12px 0 16px; }
 
     #sec-sky .wx-temp { font-size: clamp(3.2rem, 8vw, 5rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
@@ -1265,6 +1255,16 @@
     #sec-sky .wx-bar { height: 10px; border-radius: 999px; overflow: hidden; }
     #sec-sky .wx-bar i { border-radius: 999px; }
     #sec-sky .wx-solar { padding: 14px 16px; border-radius: 16px; background: var(--sub-bg); border: 1px solid var(--sub-border); }
+
+    /* ================= SKALA REALISTIS: RUMAH BESAR, KUCING KECIL ================= */
+    #sec-sky .sky-spacer { aspect-ratio: 800 / 340; }
+    #skyHero .cat-wrap { width: clamp(34px, 5.2%, 58px); bottom: 2.6%; left: 24%; }
+    #skyHero .cat-bubble { font-size: 11.5px; max-width: 190px; }
+
+    /* ================= RUMAH ASLI DIPERBESAR, KUCING DIPERKECIL ================= */
+    #sec-sky #hzPanels, #sec-sky #frontLife, #sec-sky #hzLamps { transform-origin: 400px 196px; transform: scale(2); }
+    #skyHero .cat-wrap { width: clamp(28px, 3.6%, 42px); bottom: 2.4%; }
+    #skyHero .cat-bubble { font-size: 11px; max-width: 170px; }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -1603,18 +1603,6 @@
       </div>
       </div>
       <div class="sky-spacer" aria-hidden="true"></div>
-      <svg class="sky-house" viewBox="0 0 170 135" aria-hidden="true">
-        <g class="house-smoke"><circle cx="124" cy="22" r="5"/><circle cx="124" cy="22" r="5"/><circle cx="124" cy="22" r="5"/></g>
-        <rect x="116" y="26" width="14" height="30" rx="2" class="h-chim"/>
-        <rect x="22" y="62" width="126" height="68" rx="3" class="h-wall"/>
-        <polygon points="8,66 85,10 162,66" class="h-roof"/>
-        <rect x="58" y="36" width="54" height="18" rx="2" transform="rotate(-0 85 45)" class="h-panel"/>
-        <path d="M58 45h54M76 36v18M94 36v18" stroke="rgba(255,255,255,.35)" stroke-width="1"/>
-        <rect x="36" y="80" width="30" height="26" rx="3" class="h-win"/><path d="M51 80v26M36 93h30" stroke="#fffaf0" stroke-width="2.5"/>
-        <rect x="104" y="80" width="30" height="26" rx="3" class="h-win"/><path d="M119 80v26M104 93h30" stroke="#fffaf0" stroke-width="2.5"/>
-        <rect x="76" y="96" width="22" height="34" rx="3" class="h-door"/><circle cx="93" cy="114" r="1.8" fill="#ffd36b"/>
-        <rect x="14" y="128" width="142" height="5" rx="2.5" fill="rgba(0,0,0,.18)"/>
-      </svg>
       <div id="catDot" class="cat-dot"></div>
       <div id="catWrap" class="cat-wrap" role="button" tabindex="0" aria-label="Elus kucing Mimo">
         <div id="catMsg" class="cat-bubble" role="status" aria-live="polite"></div>
@@ -6059,7 +6047,7 @@ async function pickGroqModel() {
     }
     function setSleep(on) { room.classList.toggle('sleep', on); bSleep.setAttribute('aria-pressed', on); }
     function stopPlay() { room.classList.remove('play'); bPlay.setAttribute('aria-pressed', 'false'); }
-    function moveTo(x) { var b = room.getBoundingClientRect(); wrap.style.left = Math.max(10, Math.min(68, (x - b.left) / b.width * 100)) + '%'; }
+    function moveTo(x) { var b = room.getBoundingClientRect(); wrap.style.left = Math.max(6, Math.min(90, (x - b.left) / b.width * 100)) + '%'; }
     function pet() {
       setSleep(false); setMood(8); fx('💗', 3); meow(); room.classList.add('purr');
       clearTimeout(tPurr); tPurr = setTimeout(function () { room.classList.remove('purr'); }, 1400);
