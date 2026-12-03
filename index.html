@@ -1393,6 +1393,38 @@
     .offline-pill { display: block; position: fixed; z-index: 90; top: 12px; left: 50%; transform: translate(-50%, -80px); padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff;
       background: #c2394f; box-shadow: 0 12px 28px -10px rgba(0,0,0,.6); transition: transform .35s cubic-bezier(.3,1.4,.5,1); pointer-events: none; }
     .offline-pill.show { transform: translate(-50%, 0); }
+
+    /* ================= PANEL PENGATURAN ================= */
+    .set-modal { position: fixed; inset: 0; z-index: 110; display: flex; align-items: center; justify-content: center; padding: 16px; background: rgba(4, 8, 16, .62); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+    .set-modal[hidden] { display: none !important; }
+    .set-box { width: min(580px, 100%); max-height: min(88vh, 760px); display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: var(--panel-grad-2); border: 1px solid var(--panel-border); box-shadow: 0 36px 90px -24px rgba(0,0,0,.85); animation: toastIn .25s var(--ease) both; }
+    .set-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 16px 18px; border-bottom: 1px solid var(--panel-border); }
+    .set-head h2 { font-size: 1.1rem; font-weight: 800; letter-spacing: -0.01em; color: var(--text-primary); }
+    .set-head p { font-size: 12px; color: var(--text-muted); margin-top: 2px; }
+    .set-body { overflow-y: auto; padding: 6px 18px 18px; display: flex; flex-direction: column; gap: 6px; }
+    .set-sec { padding-top: 14px; display: flex; flex-direction: column; gap: 4px; }
+    .set-sec h3 { font-size: 11.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--c-cyan); margin-bottom: 4px; }
+    .set-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border-radius: 12px; background: var(--sub-bg); border: 1px solid var(--sub-border); }
+    .set-row b { display: block; font-size: 13.5px; font-weight: 700; color: var(--text-primary); }
+    .set-row small { display: block; font-size: 11.5px; color: var(--text-muted); margin-top: 1px; }
+    .set-sw { position: relative; flex-shrink: 0; width: 44px; height: 26px; border-radius: 999px; border: 0; cursor: pointer; background: var(--bar-empty, rgba(148,163,184,.3)); transition: background-color .2s; }
+    .set-sw::after { content: ''; position: absolute; top: 3px; left: 3px; width: 20px; height: 20px; border-radius: 50%; background: #fff; box-shadow: 0 2px 6px rgba(0,0,0,.4); transition: transform .22s cubic-bezier(.3,1.4,.5,1); }
+    .set-sw[aria-checked="true"] { background: var(--c-green); } .set-sw[aria-checked="true"]::after { transform: translateX(18px); }
+    .set-seg { display: flex; gap: 4px; flex-shrink: 0; }
+    .set-seg button, .set-btn { padding: 8px 12px; border-radius: 10px; font-size: 12.5px; font-weight: 700; cursor: pointer; border: 1px solid var(--panel-border); background: var(--btn-bg); color: var(--text-primary); }
+    .set-seg button[aria-pressed="true"] { background: var(--c-cyan); color: #06121f; border-color: transparent; }
+    .set-btn:hover, .set-seg button:hover { border-color: var(--c-cyan); }
+    .set-btn.danger { color: var(--c-red); }
+    #setWx .wx-settings { margin-top: 0; }
+    @media (max-width: 520px) { .set-row { flex-wrap: wrap; } }
+
+    body.scene-calm #sec-sky svg *, body.scene-calm #sec-sky .cat-svg * { animation: none !important; }
+    body.no-mimo #catWrap, body.no-mimo .mimo-home, body.no-mimo #sec-sky .cat-tools, body.no-mimo #catDot { display: none !important; }
+
+    /* Menu samping: semua isi selalu terjangkau; bila layar pendek, panel bisa digulir */
+    html body .hud-panel.sidebar { overflow-y: auto; scrollbar-width: thin; }
+    html body .sb-nav { flex: 1 0 auto; overflow: visible; }
+    html body #openSettings { color: var(--text-primary); }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -6009,7 +6041,7 @@ async function pickGroqModel() {
       client.on('connect', () => {
         updateConnBadge(true);
         logPacket(I18N[currentLang].msgBrokerConnected, 'ok');
-        client.subscribe([MQTT_CFG.subTopic, MQTT_CFG.statusTopic, MQTT_CFG.pingTopic, PRESENCE_TOPIC + '/+']);
+        client.subscribe([MQTT_CFG.subTopic, MQTT_CFG.statusTopic, MQTT_CFG.pingTopic, PRESENCE_TOPIC + '/+', 'galtech/settings', 'galtech/mimo/state', 'galtech/mimo/event']);
         client.publish(MQTT_CFG.pingTopic, JSON.stringify({ id: browserPingId, ts: performance.now() }));
         publishPresence();
       });
@@ -6018,6 +6050,8 @@ async function pickGroqModel() {
         const raw = msg.toString();
 
         if (topic.startsWith(PRESENCE_TOPIC + '/')) { handlePresence(raw); return; }
+        if (topic === 'galtech/settings') { if (window.galtechSettingsIn) window.galtechSettingsIn(raw); return; }
+        if (topic.indexOf('galtech/mimo/') === 0) { if (window.galtechMimoIn) window.galtechMimoIn(topic, raw); return; }
 
         if (topic === MQTT_CFG.pingTopic) {
           try {
@@ -6170,7 +6204,8 @@ async function pickGroqModel() {
     if (!room || !wrap) return;
     var pupils = room.querySelectorAll('.cat-pupil'), bPlay = $('catPlay'), bSleep = $('catSleep'), loveEl = $('catLove');
     var mood = 60, hunger = 70, acc = 0, love = 0, drag = null, ballOn = false, raining = false, phase = '', ctx = null;
-    var tMsg, tPurr, tWalk, tHappy;
+    var tMsg, tPurr, tWalk, tHappy, remote = false;
+    function emit(t, x) { if (!remote && window.mimoEmit) window.mimoEmit(t, x); }
     try { love = parseInt(localStorage.getItem('galtech_cat_love'), 10) || 0; } catch (e) {}
     function showLove() { loveEl.textContent = '❤ ' + love; try { localStorage.setItem('galtech_cat_love', love); } catch (e) {} }
     function addLove(n) { love += n; showLove(); }
@@ -6178,7 +6213,7 @@ async function pickGroqModel() {
 
     function say(t) { bubble.textContent = t; bubble.classList.add('show'); clearTimeout(tMsg); tMsg = setTimeout(function () { bubble.classList.remove('show'); }, 3600); }
     function setMood(d) { mood = Math.max(0, Math.min(100, mood + d)); stat(); }
-    function sfxOk() { return typeof sfxEnabled === 'undefined' || sfxEnabled; }
+    function sfxOk() { return (typeof sfxEnabled === 'undefined' || sfxEnabled) && !window.mimoMuted; }
     function ac() { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
     // Meong: gelombang gigi gergaji + dua filter formant, nada naik lalu turun, dengan getar halus
     function meow(kind) {
@@ -6238,6 +6273,7 @@ async function pickGroqModel() {
     function stopPlay() { room.classList.remove('play'); bPlay.setAttribute('aria-pressed', 'false'); }
 
     function pet() {
+      emit('pet');
       setSleep(false); setMood(8); addLove(1); fx('💗', 3); if (Math.random() < .6) meow(Math.random() < .5 ? 0 : 1); purrStart(); clearTimeout(tPurrSnd); tPurrSnd = setTimeout(purrStop, 2800);
       room.classList.add('purr', 'happy'); clearTimeout(tPurr); clearTimeout(tHappy);
       tPurr = setTimeout(function () { room.classList.remove('purr'); }, 2800); tHappy = setTimeout(function () { room.classList.remove('happy'); }, 1700);
@@ -6245,17 +6281,18 @@ async function pickGroqModel() {
     }
     function feed() {
       if (hunger > 92) { say('Mimo masih kenyang. Nanti ya!'); return; }
+      emit('feed');
       setSleep(false); var f = document.createElement('span'); f.className = 'cat-fish'; f.textContent = '🐟';
       f.style.left = (wrap.offsetLeft - 8) + 'px'; f.style.bottom = '4%'; room.appendChild(f); say('Mimo mengendus ikannya...');
       setTimeout(function () { f.remove(); setMood(12); hunger = Math.min(100, hunger + 30); stat(); addLove(2); fx('😋', 2); meow(); room.classList.add('happy'); setTimeout(function () { room.classList.remove('happy'); }, 1500); say('Nyam nyam! Mimo kenyang.'); }, 850);
     }
-    function toggleSleep() { var on = !has('sleep'); setSleep(on); if (on) { stopPlay(); fx('💤', 3); say('Zzz... Mimo tertidur.'); } else { say('Mimo bangun dan menguap.'); meow(2); } }
+    function toggleSleep() { var on = !has('sleep'); emit('sleep', on); setSleep(on); if (on) { stopPlay(); fx('💤', 3); say('Zzz... Mimo tertidur.'); } else { say('Mimo bangun dan menguap.'); meow(2); } }
     function togglePlay() {
       if (has('play')) { stopPlay(); say('Main laser selesai.'); return; }
       setSleep(false); room.classList.add('play'); bPlay.setAttribute('aria-pressed', 'true'); say('Gerakkan kursor atau ketuk langit, Mimo akan mengejar titik merah!');
     }
     function ball() {
-      if (ballOn) return; setSleep(false); stopPlay(); ballOn = true;
+      if (ballOn) return; emit('ball'); setSleep(false); stopPlay(); ballOn = true;
       var b = document.createElement('span'); b.className = 'cat-ball'; b.textContent = '🧶'; b.style.left = (10 + Math.random() * 78) + '%'; room.appendChild(b); say('Bola benang! Mimo mengejarnya...');
       var n = 0;
       (function chase() {
@@ -6270,9 +6307,10 @@ async function pickGroqModel() {
     var HOME = 89, ACCS = ['', 'hat', 'bow', 'glass'], ACCN = ['tanpa aksesori', 'topi pesta', 'pita', 'kacamata hitam'];
     try { acc = parseInt(localStorage.getItem('galtech_cat_acc'), 10) || 0; } catch (e) {}
     function applyAcc() { room.dataset.acc = ACCS[acc]; }
-    function gaya() { acc = (acc + 1) % ACCS.length; applyAcc(); try { localStorage.setItem('galtech_cat_acc', acc); } catch (e) {} fx('✨', 2); say('Gaya baru: ' + ACCN[acc] + '!'); }
+    function gaya() { acc = (acc + 1) % ACCS.length; emit('acc', acc); applyAcc(); try { localStorage.setItem('galtech_cat_acc', acc); } catch (e) {} fx('✨', 2); say('Gaya baru: ' + ACCN[acc] + '!'); }
     function stat() { var face = mood < 25 ? '😿' : mood < 60 ? '😺' : mood < 85 ? '😸' : '😻'; $('catStat').textContent = face + ' ' + Math.round(mood) + '%  🍖 ' + Math.round(hunger) + '%'; }
     function trick() {
+      if (!has('sleep')) emit('trick');
       if (has('sleep')) { say('Mimo sedang tidur...'); return; } stopPlay();
       var k = Math.random() < .5 ? 't-flip' : 't-spin'; room.classList.remove('t-flip', 't-spin'); void room.offsetWidth; room.classList.add(k);
       setTimeout(function () { room.classList.remove(k); }, 1000); addLove(1); setMood(4); fx('🌟', 3); meow(); say(k === 't-flip' ? 'Salto! Ta-da!' : 'Berputar! Ta-da!');
@@ -6312,7 +6350,7 @@ async function pickGroqModel() {
     function endDrag() {
       if (!drag) return; var d = drag; drag = null;
       if (!d.moved) { pet(); return; }
-      room.classList.remove('held'); wrap.style.transition = 'bottom .5s cubic-bezier(.3,1.5,.5,1)'; wrap.style.bottom = '';
+      room.classList.remove('held'); wrap.style.transition = 'bottom .5s cubic-bezier(.3,1.5,.5,1)'; wrap.style.bottom = ''; emit('walk', Math.round(curPct()));
       setTimeout(function () { wrap.style.transition = ''; fx('💫', 2); say('Mimo mendarat dengan empat kaki!'); }, 520);
     }
     room.addEventListener('pointerup', endDrag); room.addEventListener('pointercancel', endDrag);
@@ -6322,8 +6360,8 @@ async function pickGroqModel() {
     // ---- hidup sendiri: jalan-jalan, menyapa, bereaksi pada waktu dan hujan ----
     var CHAT = ['Meong~', 'Mimo mengamati burung di langit.', 'Rumahnya hangat ya.', 'Mimo mau main!', 'Panel suryanya bekerja bagus.'];
     function wander() {
-      if (!has('sleep') && !has('play') && !drag && !ballOn) {
-        if (raining) walkTo(HOME); else if (Math.random() < .75) walkTo(8 + Math.random() * 76);
+      if (!has('sleep') && !has('play') && !drag && !ballOn && Date.now() - (window.mimoRemoteTs || 0) > 12000) {
+        var tgt = raining ? HOME : (Math.random() < .75 ? 8 + Math.random() * 76 : null); if (tgt !== null) { walkTo(tgt); emit('walk', Math.round(tgt)); }
         if (Math.random() < .3) { var ci = Math.floor(Math.random() * CHAT.length); say(CHAT[ci]); if (ci === 0) meow(Math.random() < .5 ? 0 : 2); }
       }
       setTimeout(wander, 6000 + Math.random() * 6000);
@@ -6337,7 +6375,27 @@ async function pickGroqModel() {
       var c = ($('wxCond') || {}).textContent || '', r = /hujan|gerimis|badai|petir/i.test(c);
       if (r !== raining) { raining = r; if (!has('sleep')) { if (r) { walkTo(HOME); say('Hujan! Mimo berteduh di rumahnya.'); } else say('Hujannya reda. Mimo senang.'); } }
     }
-    showLove(); stat(); sync(); setInterval(sync, 15000); setTimeout(wander, 5000);
+    showLove(); stat(); sync();
+    window.mimo = {
+      get: function () { return { love: love, acc: acc, hunger: Math.round(hunger), mood: Math.round(mood), left: Math.round(curPct()) }; },
+      apply: function (s) {
+        remote = true;
+        try {
+          if (isFinite(s.love)) { love = +s.love; showLove(); }
+          if (isFinite(s.acc)) { acc = ((+s.acc % ACCS.length) + ACCS.length) % ACCS.length; applyAcc(); try { localStorage.setItem('galtech_cat_acc', acc); } catch (e) {} }
+          if (isFinite(s.hunger)) hunger = +s.hunger; if (isFinite(s.mood)) mood = +s.mood; stat();
+          if (isFinite(s.left) && !has('sleep')) walkTo(+s.left);
+        } finally { remote = false; }
+      },
+      replay: function (t, x) {
+        remote = true; window.mimoRemoteTs = Date.now();
+        try {
+          if (t === 'pet') pet(); else if (t === 'feed') feed(); else if (t === 'trick') trick(); else if (t === 'ball') ball();
+          else if (t === 'walk' && !has('sleep') && isFinite(x)) walkTo(+x); else if (t === 'sleep') setSleep(!!x);
+          else if (t === 'acc') { acc = (+x || 0) % ACCS.length; applyAcc(); fx('✨', 2); say('Gaya baru: ' + ACCN[acc] + '!'); }
+        } finally { remote = false; }
+      }
+    }; setInterval(sync, 15000); setTimeout(wander, 5000);
     setInterval(function () { setMood(-1); hunger = Math.max(0, hunger - 1); stat(); if (has('sleep')) return; if (hunger < 25) { say('Mimo lapar... beri makan ya.'); meow(2); } else if (mood < 25) { say('Mimo bosan. Ajak main.'); meow(1); } }, 8000);
   })();
   </script>
@@ -6542,6 +6600,174 @@ async function pickGroqModel() {
       var v = document.getElementById('heroVolt'), p = document.getElementById('heroPct');
       if (v && p && /[1-9]/.test(v.textContent)) document.title = v.textContent.trim() + ' · ' + p.textContent.trim() + ' · ' + base;
     }, 3000);
+  })();
+  </script>
+  <script>
+  /* Panel Pengaturan: cuaca & lokasi, tampilan, Mimo, suara & notifikasi. Disimpan di perangkat. */
+  (function () {
+    var KEY = 'galtech_ui', side = document.querySelector('.sidebar'), notify = document.getElementById('notifyBtn');
+    if (!side || !notify || document.getElementById('setModal')) return;
+    var UI = { calm: false, fx: true, mimo: true, mimoSound: true, fs: 100, sync: true };
+    try { Object.assign(UI, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
+    function save() { try { localStorage.setItem(KEY, JSON.stringify(UI)); } catch (e) {} if (window.galtechSync) window.galtechSync(); }
+    function apply() {
+      document.documentElement.style.fontSize = UI.fs + '%';
+      document.body.classList.toggle('scene-calm', !!UI.calm); document.body.classList.toggle('no-mimo', !UI.mimo);
+      var fx = document.getElementById('skyFx'); if (fx) fx.style.display = UI.fx ? '' : 'none';
+      window.mimoMuted = !UI.mimoSound;
+    }
+    apply();
+    window.galtechApplyUI = function () { try { Object.assign(UI, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {} apply(); try { refresh(); } catch (e) {} };
+
+    function sw(key, title, sub) { return '<div class="set-row"><div><b>' + title + '</b><small>' + sub + '</small></div><button type="button" class="set-sw" role="switch" aria-checked="false" data-k="' + key + '" aria-label="' + title + '"></button></div>'; }
+    var m = document.createElement('div'); m.className = 'set-modal'; m.id = 'setModal'; m.hidden = true;
+    m.innerHTML = '<div class="set-box" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="set-head"><div><h2 id="setTitle">Pengaturan</h2><p id="setSyncLbl">Tersimpan di perangkat ini dan dibagikan ke perangkat lain.</p></div><button type="button" class="menu-close" id="setClose" aria-label="Tutup pengaturan">&times;</button></div><div class="set-body">' +
+      '<section class="set-sec"><h3>Sinkronisasi</h3>' + sw('sync', 'Bagikan ke semua perangkat', 'Lokasi cuaca, satuan, tema, bahasa, suara, ukuran teks, dan Mimo (aksi, ❤, gaya) ikut berubah di semua perangkat secara langsung dan tersimpan.') + '</section>' +
+      '<section class="set-sec"><h3>Cuaca &amp; lokasi</h3><div id="setWx"></div>' + sw('autosun', 'Otomatis senja', 'Lampu menyala otomatis mengikuti matahari terbenam.') +
+      '<div class="set-row"><div><b>Perbarui data cuaca</b><small>Ambil data terbaru dari Open-Meteo sekarang.</small></div><button type="button" class="set-btn" id="setRefresh">Segarkan</button></div></section>' +
+      '<section class="set-sec"><h3>Tampilan</h3><div class="set-row"><div><b>Tema</b><small id="setThemeLbl">Gelap</small></div><button type="button" class="set-btn" id="setTheme">Ganti tema</button></div>' +
+      '<div class="set-row"><div><b>Ukuran teks</b><small>Memperbesar seluruh halaman.</small></div><div class="set-seg" id="setFs"><button type="button" data-v="92">Kecil</button><button type="button" data-v="100">Normal</button><button type="button" data-v="110">Besar</button></div></div>' +
+      sw('calm', 'Pemandangan tenang', 'Matikan semua animasi di pemandangan (hemat baterai).') + sw('fx', 'Efek cuaca di langit', 'Hujan, awan, dan partikel di kartu cuaca.') + '</section>' +
+      '<section class="set-sec"><h3>Mimo si kucing</h3>' + sw('mimo', 'Tampilkan Mimo', 'Kucing, rumah Mimo, dan tombol mainnya.') + sw('mimoSound', 'Suara Mimo', 'Meong dan dengkur.') +
+      '<div class="set-row"><div><b>Reset kasih sayang</b><small>Mengembalikan hitungan ❤ ke nol.</small></div><button type="button" class="set-btn danger" id="setLove">Reset</button></div></section>' +
+      '<section class="set-sec"><h3>Suara &amp; notifikasi</h3>' + sw('sfx', 'Efek suara', 'Bunyi klik dan alarm di dashboard.') + sw('notify', 'Notifikasi alarm', 'Pemberitahuan saat ada kejadian penting.') + '</section>' +
+      '<section class="set-sec"><button type="button" class="set-btn danger" id="setReset">Kembalikan tampilan ke bawaan</button></section></div></div>';
+    document.body.appendChild(m);
+
+    var slot = document.getElementById('setWx'), wx = document.getElementById('wxSettings'), wxHome = wx ? wx.parentNode : null, wxNext = wx ? wx.nextSibling : null;
+    function state(k) {
+      if (k === 'autosun') return typeof autoSun !== 'undefined' && !!autoSun;
+      if (k === 'sfx') return typeof sfxEnabled !== 'undefined' && !!sfxEnabled;
+      if (k === 'notify') { var n = document.getElementById('notifyState'); return !!n && /on/i.test(n.textContent); }
+      return !!UI[k];
+    }
+    function refresh() {
+      m.querySelectorAll('.set-sw').forEach(function (b) { b.setAttribute('aria-checked', state(b.dataset.k)); });
+      m.querySelectorAll('#setFs button').forEach(function (b) { b.setAttribute('aria-pressed', +b.dataset.v === UI.fs); });
+      document.getElementById('setThemeLbl').textContent = document.documentElement.getAttribute('data-theme') === 'light' ? 'Terang' : 'Gelap';
+    }
+    function open() {
+      document.body.classList.remove('menu-open');
+      if (wx && slot) { slot.appendChild(wx); wx.hidden = false; }
+      m.hidden = false; refresh(); document.getElementById('setClose').focus();
+    }
+    function close() {
+      m.hidden = true;
+      if (wx && wxHome) { wx.hidden = true; wxHome.insertBefore(wx, wxNext && wxNext.parentNode === wxHome ? wxNext : null); var sb = document.getElementById('wxSetBtn'); if (sb) sb.setAttribute('aria-expanded', 'false'); }
+    }
+    var btn = document.createElement('a'); btn.href = '#'; btn.className = 'nav-link'; btn.id = 'openSettings';
+    btn.innerHTML = '<span class="nav-dot"></span>Pengaturan'; btn.onclick = function (e) { e.preventDefault(); open(); }; side.querySelector('.sb-nav').appendChild(btn);
+    document.getElementById('setClose').onclick = close;
+    m.addEventListener('click', function (e) { if (e.target === m) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
+
+    m.addEventListener('click', function (e) {
+      var b = e.target.closest('.set-sw'); if (b) {
+        var k = b.dataset.k;
+        if (k === 'autosun') toggleAutoSun(); else if (k === 'sfx') toggleSFX(); else if (k === 'notify') toggleNotify();
+        else { UI[k] = !UI[k]; save(); apply(); }
+        setTimeout(refresh, 80); setTimeout(refresh, 600); return;
+      }
+      var f = e.target.closest('#setFs button'); if (f) { UI.fs = +f.dataset.v; save(); apply(); refresh(); }
+    });
+    document.getElementById('setRefresh').onclick = function () { if (typeof loadWeather === 'function') loadWeather(true); if (typeof showToast === 'function') showToast('Memperbarui data cuaca...', 'ok'); };
+    document.getElementById('setTheme').onclick = function () { toggleTheme(); setTimeout(refresh, 80); };
+    document.getElementById('setLove').onclick = function () { try { localStorage.setItem('galtech_cat_love', 0); } catch (e) {} var l = document.getElementById('catLove'); if (l) l.textContent = '❤ 0'; if (typeof showToast === 'function') showToast('Hitungan ❤ Mimo direset (muat ulang halaman)', 'ok'); };
+    document.getElementById('setReset').onclick = function () { UI = { calm: false, fx: true, mimo: true, mimoSound: true, fs: 100, sync: UI.sync }; save(); apply(); refresh(); if (typeof showToast === 'function') showToast('Tampilan dikembalikan ke bawaan', 'ok'); };
+  })();
+  </script>
+  <script>
+  /* Sinkronisasi real-time & tersimpan antar perangkat (MQTT): pengaturan, tema, bahasa, suara, cuaca, dan Mimo */
+  (function () {
+    var T_SET = 'galtech/settings', T_STATE = 'galtech/mimo/state', T_EVT = 'galtech/mimo/event';
+    var me = 'd' + Math.random().toString(36).slice(2, 8), applying = false, armed = false, pending = false, timer = null, mTimer = null, lastSent = '';
+    function ls(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch (e) {} return null; }
+    function ui() { try { return JSON.parse(ls('galtech_ui') || '{}'); } catch (e) { return {}; } }
+    function enabled() { return ui().sync !== false; }
+    function ok() { return typeof client !== 'undefined' && client && client.connected; }
+    function label(t) { var l = document.getElementById('setSyncLbl'); if (l) l.textContent = t; }
+    function clock(ts) { return new Date(ts).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }); }
+    function toast(t) { if (typeof showToast === 'function') showToast(t, 'ok'); }
+    function mid() { return me + Date.now().toString(36); }
+    // Perubahan dari kode pemuatan awal tidak dianggap perubahan pengguna: baru aktif setelah ada sentuhan/klik/tombol
+    ['pointerdown', 'keydown'].forEach(function (ev) { document.addEventListener(ev, function () { armed = true; }, { capture: true, passive: true }); });
+
+    function snapshot() {
+      var u = ui();
+      return {
+        wx: { name: wxCfg.name, admin: wxCfg.admin, country: wxCfg.country, lat: wxCfg.lat, lon: wxCfg.lon, unit: wxCfg.unit, wind: wxCfg.wind, interval: wxCfg.interval },
+        ui: { calm: !!u.calm, fx: u.fx !== false, mimo: u.mimo !== false, mimoSound: u.mimoSound !== false, fs: u.fs || 100 },
+        app: { theme: currentTheme, lang: currentLang, tts: !!ttsEnabled, sfx: !!sfxEnabled, autosun: !!autoSun }
+      };
+    }
+    function push() {
+      if (applying || !armed || !enabled()) return; clearTimeout(timer);
+      timer = setTimeout(function () {
+        if (!ok()) { pending = true; label('Menunggu koneksi... akan terkirim saat online.'); return; }
+        var s = snapshot(), body = JSON.stringify(s); if (body === lastSent) return; lastSent = body;
+        var ts = Date.now(), id = mid(); ls('galtech_sync_id', id);
+        client.publish(T_SET, JSON.stringify({ v: 2, id: id, by: me, ts: ts, wx: s.wx, ui: s.ui, app: s.app }), { qos: 1, retain: true });
+        label('Tersinkron ke semua perangkat · ' + clock(ts));
+      }, 600);
+    }
+    window.galtechSync = push;
+    setInterval(function () { if (pending && ok()) { pending = false; push(); } }, 4000);
+    ['saveWxCfg', 'toggleTheme', 'toggleLanguage', 'toggleTTS', 'toggleSFX', 'toggleAutoSun'].forEach(function (n) {
+      if (typeof window[n] !== 'function') return; var o = window[n];
+      window[n] = function () { var r = o.apply(this, arguments); push(); return r; };
+    });
+
+    window.galtechSettingsIn = function (raw) {
+      if (!enabled()) return; var d; try { d = JSON.parse(raw); } catch (e) { return; }
+      if (!d || d.by === me || !d.id || d.id === ls('galtech_sync_id')) return;
+      applying = true;
+      try {
+        var w = d.wx || {}, before = JSON.stringify(snapshot().wx);
+        ['name', 'admin', 'country'].forEach(function (k) { if (typeof w[k] === 'string') wxCfg[k] = w[k].slice(0, 80); });
+        if (isFinite(w.lat) && Math.abs(w.lat) <= 90) wxCfg.lat = +w.lat; if (isFinite(w.lon) && Math.abs(w.lon) <= 180) wxCfg.lon = +w.lon;
+        if (w.unit === 'celsius' || w.unit === 'fahrenheit') wxCfg.unit = w.unit;
+        if (w.wind === 'kmh' || w.wind === 'ms' || w.wind === 'mph') wxCfg.wind = w.wind;
+        if (w.interval === 10 || w.interval === 30 || w.interval === 60) wxCfg.interval = w.interval;
+        var changed = JSON.stringify(snapshot().wx) !== before;
+        if (changed) {
+          saveWxCfg();
+          [['wxUnitSel', 'unit'], ['wxWindSel', 'wind'], ['wxIntSel', 'interval']].forEach(function (p) { var e = document.getElementById(p[0]); if (e) e.value = wxCfg[p[1]]; });
+          if (typeof applyLocation === 'function') applyLocation(); if (typeof loadWeather === 'function') loadWeather(false);
+        }
+        var a = d.app || {};
+        if ((a.theme === 'dark' || a.theme === 'light') && a.theme !== currentTheme) applyTheme(a.theme);
+        if (typeof I18N !== 'undefined' && I18N[a.lang] && a.lang !== currentLang) applyLanguage(a.lang);
+        if (typeof a.tts === 'boolean' && a.tts !== ttsEnabled) toggleTTS();
+        if (typeof a.sfx === 'boolean' && a.sfx !== sfxEnabled) toggleSFX();
+        if (typeof a.autosun === 'boolean' && a.autosun !== autoSun) toggleAutoSun();
+        var u = ui(), n = d.ui || {}; ['calm', 'fx', 'mimo', 'mimoSound'].forEach(function (k) { if (typeof n[k] === 'boolean') u[k] = n[k]; });
+        if (n.fs === 92 || n.fs === 100 || n.fs === 110) u.fs = n.fs;
+        ls('galtech_ui', JSON.stringify(u)); ls('galtech_sync_id', d.id);
+        if (window.galtechApplyUI) window.galtechApplyUI();
+        label('Tersinkron dari perangkat lain · ' + clock(d.ts || Date.now())); toast(changed ? 'Pengaturan diperbarui: ' + (wxCfg.name || 'lokasi baru') : 'Pengaturan diperbarui dari perangkat lain');
+      } finally { applying = false; }
+    };
+
+    // ===== Mimo: aksi tampil langsung di semua perangkat; keadaan (❤, gaya, lapar, suasana hati, posisi) tersimpan =====
+    function stateSoon() {
+      clearTimeout(mTimer);
+      mTimer = setTimeout(function () {
+        if (!ok() || !window.mimo || !enabled()) return; var id = mid(); ls('galtech_mimo_id', id);
+        var s = window.mimo.get(); s.id = id; s.by = me; s.ts = Date.now();
+        client.publish(T_STATE, JSON.stringify(s), { qos: 1, retain: true });
+      }, 1500);
+    }
+    window.mimoEmit = function (t, x) {
+      if (!enabled() || !ok()) return;
+      client.publish(T_EVT, JSON.stringify({ by: me, ts: Date.now(), t: t, x: x }), { qos: 0 });
+      if (armed && /^(pet|feed|trick|ball|acc)$/.test(t)) stateSoon();
+    };
+    window.galtechMimoIn = function (topic, raw) {
+      if (!enabled() || !window.mimo) return; var d; try { d = JSON.parse(raw); } catch (e) { return; }
+      if (!d || d.by === me) return;
+      if (topic === T_EVT) window.mimo.replay(d.t, d.x);
+      else if (topic === T_STATE && d.id && d.id !== ls('galtech_mimo_id')) { ls('galtech_mimo_id', d.id); window.mimo.apply(d); }
+    };
   })();
   </script>
 </body>
