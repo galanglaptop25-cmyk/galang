@@ -1442,6 +1442,53 @@
     html[data-theme="light"] #sec-sky .sky-hero .wx-tile, html[data-theme="light"] #sec-sky .sky-hero .sun-stat { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); }
     #sec-sky .sky-hero .wx-btn, #sec-sky .sky-hero .sun-toggle { color: #fff; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); }
     #sec-sky .sky-hero .wx-btn-primary { background: #fff; color: #0b1d33; }
+
+    /* ================= SAPAAN & SARAN HARI INI ================= */
+    .hero-greet { font-size: 12.5px; font-weight: 700; letter-spacing: .04em; color: var(--c-cyan); margin-bottom: 6px; min-height: 1.2em; }
+    .wx-tips { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 8px; margin: 0 0 14px; }
+    .wx-tips:empty { display: none; }
+    .wx-tip { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border-radius: 14px; background: var(--sub-bg); border: 1px solid var(--sub-border); font-size: 12.5px; line-height: 1.45; color: var(--text-primary); }
+    .wx-tip i { font-style: normal; font-size: 19px; line-height: 1.1; }
+    .wx-tip b { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 2px; }
+
+    /* ================= PENYEMPURNAAN TAMPILAN HP / TABLET / LAPTOP ================= */
+    html body { overflow-x: clip; }
+    html body > .max-w-7xl.z-10 { max-width: 1240px !important; }
+    #sec-sky .sky-spacer { aspect-ratio: 800 / 300; }
+    /* Layar sentuh: target sentuh lebih besar */
+    @media (pointer: coarse) {
+      .cat-tool, .cat-love { min-height: 38px; padding: 8px 14px; font-size: 12.5px; }
+      .menu-btn { width: 46px; height: 46px; }
+      .set-btn, .set-seg button { min-height: 38px; }
+      html body .hdr-btns button, html body #connBadgeDesktop { min-height: 44px; }
+    }
+    /* HP */
+    @media (max-width: 640px) {
+      html body .toast-host { left: 12px; right: 12px; bottom: 12px; width: auto; align-items: stretch; }
+      #sec-sky > .cat-tools { flex-wrap: nowrap; justify-content: flex-start; overflow-x: auto; padding: 2px 4px 14px; scrollbar-width: none; -webkit-overflow-scrolling: touch;
+        -webkit-mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); mask-image: linear-gradient(90deg, #000 calc(100% - 28px), transparent); }
+      #sec-sky > .cat-tools::-webkit-scrollbar { display: none; }
+      #sec-sky > .cat-tools > * { flex: 0 0 auto; }
+      #skyHero .cat-bubble { max-width: 150px; font-size: 10.5px; padding: 6px 9px; }
+      .wx-tips { grid-template-columns: 1fr; }
+      .hero-greet { font-size: 11.5px; }
+      .set-modal { align-items: flex-end; padding: 0; }
+      .set-box { width: 100%; max-height: 92vh; border-radius: 22px 22px 0 0; animation: sheetUp .32s cubic-bezier(.3, .9, .3, 1) both; }
+      .set-row { padding: 10px; }
+      html body .hud-panel.sidebar { left: 8px; top: 8px; bottom: 8px; width: min(300px, calc(100vw - 16px)); }
+    }
+    /* Tablet */
+    @media (min-width: 641px) and (max-width: 1023px) {
+      html body .toast-host { bottom: 18px; }
+      .wx-tips { grid-template-columns: repeat(2, 1fr); }
+    }
+    /* Laptop & layar lebar */
+    @media (min-width: 1024px) {
+      .wx-tips { grid-template-columns: repeat(4, 1fr); }
+      html body .hud-panel { transition: border-color .25s ease, box-shadow .25s ease; }
+      html body .hud-panel:hover { border-color: color-mix(in srgb, var(--c-cyan) 30%, var(--panel-border)); }
+    }
+    @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -1630,6 +1677,7 @@
     <!-- ================= HERO: STATUS UTAMA ================= -->
     <section id="sec-home" data-pane="home" class="hud-panel hero">
       <div>
+        <p id="heroGreet" class="hero-greet"></p>
         <h2 id="heroTitle" class="hero-title">Memeriksa sistem...</h2>
         <p id="heroSub" class="hero-sub">Menunggu data dari perangkat.</p>
         <div class="hero-actions">
@@ -1829,6 +1877,7 @@
         <button type="button" id="catPlay" class="cat-tool" aria-pressed="false">Laser</button>
         <button type="button" id="catSleep" class="cat-tool" aria-pressed="false">Tidur</button>
       </div>
+      <div id="wxTips" class="wx-tips" aria-label="Saran hari ini"></div>
       <div class="wx-solar">
         <div class="wx-solar-top"><span>Potensi tenaga surya sekarang</span><b id="wxSolarLbl">--</b></div>
         <div class="wx-bar"><i id="wxSolarBar"></i></div>
@@ -6919,6 +6968,49 @@ async function pickGroqModel() {
       if (topic === T_EVT) window.mimo.replay(d.t, d.x);
       else if (topic === T_STATE && d.id && d.id !== ls('galtech_mimo_id')) { ls('galtech_mimo_id', d.id); window.mimo.apply(d); }
     };
+  })();
+  </script>
+  <script>
+  /* Sapaan di beranda + "Saran hari ini" yang dihitung dari data cuaca (puncak tenaga surya, hujan, UV, suhu terasa) */
+  (function () {
+    var g = document.getElementById('heroGreet');
+    function greet() {
+      if (!g) return; var n = new Date(), h = n.getHours(), en = typeof currentLang !== 'undefined' && currentLang === 'en';
+      var w = en ? (h < 11 ? 'Good morning' : h < 15 ? 'Good afternoon' : h < 18 ? 'Good evening' : 'Good night') : (h < 11 ? 'Selamat pagi' : h < 15 ? 'Selamat siang' : h < 18 ? 'Selamat sore' : 'Selamat malam');
+      g.textContent = w + ' · ' + n.toLocaleDateString(en ? 'en-US' : 'id-ID', { weekday: 'long', day: 'numeric', month: 'long' });
+    }
+    greet(); setInterval(greet, 30000);
+
+    function tips() {
+      var box = document.getElementById('wxTips'), d = typeof wxData !== 'undefined' && wxData && wxData.d;
+      if (!box || !d || !d.hourly || !d.current || !d.hourly.time) return;
+      var h = d.hourly, c = d.current, T = h.time, now = c.time || '', i0 = 0, i, out = [], today = now.slice(0, 10), SR = h.shortwave_radiation || [], PP = h.precipitation_probability || [];
+      for (i = 0; i < T.length; i++) { if (T[i] <= now) i0 = i; else break; }
+      var best = -1, bi = -1; for (i = 0; i < T.length; i++) { if (T[i].slice(0, 10) !== today) continue; if ((SR[i] || 0) > best) { best = SR[i] || 0; bi = i; } }
+      if (bi >= 0 && best > 50) {
+        var lo = bi, hi = bi;
+        while (lo > 0 && T[lo - 1].slice(0, 10) === today && (SR[lo - 1] || 0) >= best * .7) lo--;
+        while (hi < T.length - 1 && T[hi + 1].slice(0, 10) === today && (SR[hi + 1] || 0) >= best * .7) hi++;
+        var win = T[lo].slice(11, 16) + '–' + T[hi].slice(11, 16);
+        out.push(['☀️', 'Tenaga surya', i0 > hi ? 'Puncak hari ini sudah lewat (' + win + ').' : 'Puncak produksi sekitar ' + win + ' (±' + Math.round(best) + ' W/m²). Jadwalkan beban besar di jam ini.']);
+      }
+      var rain = -1; for (i = i0; i < Math.min(T.length, i0 + 12); i++) { if ((PP[i] || 0) >= 60) { rain = i; break; } }
+      out.push(rain >= 0 ? ['🌧️', 'Hujan', 'Kemungkinan hujan sekitar ' + T[rain].slice(11, 16) + ' (' + PP[rain] + '%). Angkat jemuran sebelum itu.'] : ['🌤️', 'Hujan', 'Tidak ada tanda hujan kuat dalam 12 jam ke depan.']);
+      var uv = d.daily && d.daily.uv_index_max && d.daily.uv_index_max[0];
+      if (uv != null) { var u = Math.round(uv); out.push(['🧴', 'Sinar UV', u >= 8 ? 'UV sangat tinggi (' + u + '). Hindari sinar langsung pukul 10.00–14.00.' : u >= 6 ? 'UV tinggi (' + u + '). Pakai tabir surya bila di luar.' : 'UV ' + (u <= 2 ? 'rendah' : 'sedang') + ' (' + u + '). Aman untuk beraktivitas.']); }
+      var ap = c.apparent_temperature;
+      if (ap != null) { var ac = wxCfg.unit === 'fahrenheit' ? (ap - 32) * 5 / 9 : ap; out.push(['🌡️', 'Suhu terasa', ac >= 35 ? 'Terasa ' + Math.round(ap) + '°. Minum cukup air dan hindari aktivitas berat saat siang.' : ac <= 22 ? 'Terasa sejuk (' + Math.round(ap) + '°).' : 'Terasa ' + Math.round(ap) + '°, nyaman.']); }
+      box.innerHTML = out.slice(0, 4).map(function (t) { return '<div class="wx-tip"><i>' + t[0] + '</i><div><b>' + t[1] + '</b>' + t[2] + '</div></div>'; }).join('');
+    }
+    if (typeof renderWeather === 'function') { var rw = renderWeather; window.renderWeather = function () { var r = rw.apply(this, arguments); try { tips(); } catch (e) {} return r; }; }
+    setTimeout(tips, 2500); setInterval(tips, 60000);
+  })();
+  </script>
+  <script>
+  /* Hindari pemberitahuan yang sama muncul berulang dalam beberapa detik */
+  (function () {
+    if (typeof showToast !== 'function') return; var orig = showToast, last = {};
+    window.showToast = function (m) { var k = String(m), n = Date.now(); if (last.k === k && n - last.t < 6000) return; last = { k: k, t: n }; return orig.apply(this, arguments); };
   })();
   </script>
 </body>
