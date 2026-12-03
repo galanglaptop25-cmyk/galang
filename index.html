@@ -6,6 +6,9 @@
   <title>GALTECH IoT // SCADA TELEMETRY HUD v4.7</title>
   <meta name="description" content="GALTECH SCADA HUD: dasbor pemantauan dan kontrol lampu tenaga surya berbasis ESP32-S3." />
   <meta name="theme-color" content="#070b13" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta property="og:title" content="GALTECH // SCADA HUD" />
   <meta property="og:description" content="Pantau tegangan, baterai, dan kendalikan lampu tenaga surya secara real-time." />
   <meta property="og:type" content="website" />
@@ -1262,7 +1265,7 @@
     #skyHero .cat-bubble { font-size: 11.5px; max-width: 190px; }
 
     /* ================= RUMAH ASLI DIPERBESAR, KUCING DIPERKECIL ================= */
-    #sec-sky #hzPanels, #sec-sky #frontLife, #sec-sky #hzLamps { transform-origin: 400px 196px; transform: scale(2); }
+    #sec-sky #hzPanels, #sec-sky #frontLife, #sec-sky #hzLamps { transform-origin: 400px 196px; transform: scale(2.2); }
     #skyHero .cat-wrap { width: clamp(28px, 3.6%, 42px); bottom: 2.4%; }
     #skyHero .cat-bubble { font-size: 11px; max-width: 170px; }
 
@@ -1344,6 +1347,52 @@
     .m-step { fill: #c3cad3; } .m-bollard { fill: #2b323d; }
     .m-fence { fill: #7a5538; } .m-fpost { fill: #2b323d; }
     #sec-sky.phase-night .m-fence { fill: #4a3524; } #sec-sky.phase-night .m-step { fill: #7c8594; }
+
+    /* ================= HALAMAN & TAMAN ================= */
+    #sec-sky { --lawn: #5aa352; --path: #cfd3da; --mulch: #4a3426; }
+    #sec-sky.phase-dusk { --lawn: #4a7c4a; --path: #a9a5b3; --mulch: #382a26; }
+    #sec-sky.phase-night { --lawn: #1f3d2f; --path: #5b6272; --mulch: #1f1612; }
+    #sec-sky .sky-spacer { aspect-ratio: 800 / 395; }
+    #yardLawn, #yardTop { pointer-events: none; }
+    .y-lawn { fill: var(--lawn); transition: fill 1.5s ease; }
+    .y-stripe { fill: #fff; opacity: .06; }
+    .y-shadow { fill: #000; opacity: .2; }
+    .y-glow { opacity: 0; transition: opacity 1s; }
+    #sec-sky.phase-dusk .y-glow { opacity: .3; } #sec-sky.phase-night .y-glow { opacity: .55; }
+    .y-path { fill: var(--path); stroke: rgba(0,0,0,.18); stroke-width: .8; }
+    .y-joint { stroke: rgba(0,0,0,.2); stroke-width: .7; }
+    .y-plinth { fill: #3a424e; }
+    .y-tuft { fill: none; stroke: rgba(20,70,35,.55); stroke-width: .9; stroke-linecap: round; }
+    .y-mulch { fill: var(--mulch); }
+    .y-shimmer { animation: yShimmer 4s ease-in-out infinite; }
+    #sec-sky.phase-dusk .y-shrub, #sec-sky.phase-dusk .y-tree { filter: brightness(.78); }
+    #sec-sky.phase-night .y-shrub, #sec-sky.phase-night .y-tree, #sec-sky.phase-night .y-pond { filter: brightness(.45); }
+    @keyframes yShimmer { 0%,100% { opacity: .15; transform: translateX(-6px); } 50% { opacity: .5; transform: translateX(8px); } }
+
+    /* ================= NAVIGASI BAWAH (HP & TABLET), STATUS OFFLINE, KE ATAS ================= */
+    .bnav, .bnav-sheet, .totop, .offline-pill { display: none; }
+    @media (max-width: 1279px) {
+      body { padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px)); }
+      .bnav { display: flex; position: fixed; z-index: 60; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom, 0px)); height: 64px; padding: 6px; gap: 2px; border-radius: 22px;
+        background: color-mix(in srgb, var(--panel-grad-2, #0b1220) 88%, transparent); border: 1px solid var(--panel-border); box-shadow: 0 18px 40px -16px rgba(0,0,0,.7); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); max-width: 560px; margin-inline: auto; }
+      .bnav button { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; border: 0; background: transparent; border-radius: 16px; color: var(--text-muted); font-size: 10.5px; font-weight: 700; position: relative; transition: color .2s, background-color .2s; }
+      .bnav button svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+      .bnav button.on { color: var(--c-cyan); background: color-mix(in srgb, var(--c-cyan) 14%, transparent); }
+      .bnav button.on::before { content: ''; position: absolute; top: 3px; width: 18px; height: 3px; border-radius: 3px; background: var(--c-cyan); }
+      .bnav-sheet { display: grid; position: fixed; z-index: 59; left: 12px; right: 12px; bottom: calc(84px + env(safe-area-inset-bottom, 0px)); max-width: 560px; margin-inline: auto; grid-template-columns: repeat(3, 1fr); gap: 8px; padding: 12px; border-radius: 20px;
+        background: color-mix(in srgb, var(--panel-grad-2, #0b1220) 94%, transparent); border: 1px solid var(--panel-border); box-shadow: 0 22px 50px -16px rgba(0,0,0,.75); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+        opacity: 0; transform: translateY(12px) scale(.98); pointer-events: none; transition: opacity .2s ease, transform .2s ease; }
+      .bnav-sheet.open { opacity: 1; transform: none; pointer-events: auto; }
+      .bnav-sheet button { padding: 14px 6px; border-radius: 14px; border: 1px solid var(--sub-border); background: var(--sub-bg); color: var(--text-primary); font-size: 12px; font-weight: 700; line-height: 1.25; }
+      .bnav-sheet button.on { border-color: var(--c-cyan); color: var(--c-cyan); }
+      .totop { display: grid; place-items: center; position: fixed; z-index: 58; right: 16px; bottom: calc(88px + env(safe-area-inset-bottom, 0px)); width: 42px; height: 42px; border-radius: 50%; border: 1px solid var(--panel-border);
+        background: var(--btn-bg); color: var(--text-primary); box-shadow: 0 10px 24px -10px rgba(0,0,0,.6); opacity: 0; transform: translateY(8px); pointer-events: none; transition: opacity .2s, transform .2s; }
+      .totop.show { opacity: 1; transform: none; pointer-events: auto; }
+      .totop svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    }
+    .offline-pill { display: block; position: fixed; z-index: 90; top: 12px; left: 50%; transform: translate(-50%, -80px); padding: 9px 16px; border-radius: 999px; font-size: 12.5px; font-weight: 700; color: #fff;
+      background: #c2394f; box-shadow: 0 12px 28px -10px rgba(0,0,0,.6); transition: transform .35s cubic-bezier(.3,1.4,.5,1); pointer-events: none; }
+    .offline-pill.show { transform: translate(-50%, 0); }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -1566,7 +1615,7 @@
       </svg>
       <div class="sky-hero" id="skyHero">
       <div class="sky-stage w-clear" id="skyStage">
-      <svg class="sun-svg" viewBox="0 0 800 215" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Langit: posisi matahari, bulan, dan kondisi cuaca">
+      <svg class="sun-svg" viewBox="0 0 800 270" preserveAspectRatio="xMidYMid meet" role="img" aria-label="Langit: posisi matahari, bulan, dan kondisi cuaca">
         <defs>
           <radialGradient id="gSun" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#fff7cf"/><stop offset="0.5" stop-color="#ffc54d"/><stop offset="1" stop-color="#ff9a1f"/></radialGradient>
           <radialGradient id="gGlow" cx="50%" cy="50%" r="50%"><stop offset="0" stop-color="#ffc54d" stop-opacity="0.6"/><stop offset="1" stop-color="#ffc54d" stop-opacity="0"/></radialGradient>
@@ -1595,8 +1644,8 @@
           <g class="cw" transform="translate(0,-290)"><g class="cloud" style="animation-duration: 160s; animation-delay: -70s"><ellipse cx="0" cy="0" rx="58" ry="12"></ellipse><ellipse cx="-24" cy="-8" rx="24" ry="12"></ellipse><ellipse cx="22" cy="-11" rx="30" ry="14"></ellipse></g></g>
         </g>
         <rect x="0" y="140" width="800" height="62" fill="url(#gHaze)" class="haze"></rect>
-        <path d="M60 200 Q400 -420 740 200" pathLength="1" class="sun-arc"></path>
-        <path id="arcDone" d="M60 200 Q400 -420 740 200" pathLength="1" class="sun-arc-done" style="stroke-dasharray: 0 1"></path>
+        <path d="M20 200 Q400 -520 780 200" pathLength="1" class="sun-arc"></path>
+        <path id="arcDone" d="M20 200 Q400 -520 780 200" pathLength="1" class="sun-arc-done" style="stroke-dasharray: 0 1"></path>
         <g id="sunDot" class="sun-dot">
           <g class="sun-inner">
             <circle r="56" class="sun-glow"></circle>
@@ -4538,7 +4587,7 @@ async function pickGroqModel() {
 
     const fmtClock = (dt) => dt.toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit', hour12: false }).replace('.', ':');
     const fmtDur = (ms) => { const mn = Math.max(0, Math.round(ms / 60000)); return `${Math.floor(mn / 60)} j ${mn % 60} mnt`; };
-    const arcPoint = (t) => { const u = 1 - t; return { x: u * u * 60 + 2 * u * t * 400 + t * t * 740, y: u * u * 200 + 2 * u * t * -420 + t * t * 200 }; };
+    const arcPoint = (t) => { const u = 1 - t; return { x: u * u * 20 + 2 * u * t * 400 + t * t * 780, y: u * u * 200 + 2 * u * t * -520 + t * t * 200 }; };
 
     // Fase bulan (siklus sinodik 29,53 hari dari bulan baru 6 Jan 2000)
     function moonInfo(d) {
@@ -6388,197 +6437,131 @@ async function pickGroqModel() {
     }
   })();
   </script>
-  <style>
-    /* ================= RUMAH UTAMA MODERN GAYA REFERENSI (kubus charcoal, kaca besar, dek kayu) ================= */
-    #sec-sky #hzPanels, #sec-sky #frontLife, #sec-sky #hzLamps { transform-origin: 400px 196px; transform: scale(2.5); }
-    #sec-sky { --n-wall:#2d3239; --n-seam:rgba(0,0,0,.5); --n-slab:#3b414b; --n-cap:#e6eaf0; --n-plinth:#555d69; --n-deck:#8e6c4a; --n-deckl:rgba(0,0,0,.28); --n-grass:#4f8f50; --n-shrub:#3f7d45; --n-conc:#b8bec6; --n-dark:#1c2027; --n-plant:#4aa264; --n-hedge:#2b6a44; --n-hedge2:#3a8456; --n-con:#245a3a; --n-con2:#2f7048; }
-    #sec-sky.phase-dusk { --n-wall:#2b2a3b; --n-slab:#373646; --n-cap:#bdb8cb; --n-plinth:#4a4b5c; --n-deck:#725740; --n-grass:#3c6a45; --n-shrub:#32593c; --n-conc:#918fa3; --n-plant:#3a8556; --n-hedge:#24543b; --n-hedge2:#2e6a49; --n-con:#1d4a35; --n-con2:#265a41; }
-    #sec-sky.phase-night { --n-wall:#151922; --n-slab:#1e232d; --n-cap:#7a8396; --n-plinth:#2c323d; --n-deck:#3d2f23; --n-grass:#1c3a28; --n-shrub:#17301f; --n-conc:#4e5566; --n-dark:#0e1117; --n-plant:#1f5a37; --n-hedge:#0f2d1d; --n-hedge2:#143a26; --n-con:#0c261a; --n-con2:#113322; }
-    #houseG .n-x, #frontLife .n-x, #hzPanels .n-x { pointer-events: none; }
-    .n-wall { fill: var(--n-wall); transition: fill 1.5s ease; }
-    .n-seam { stroke: var(--n-seam); stroke-width: .35; fill: none; }
-    .n-hi { fill: #fff; opacity: .035; }
-    .n-ao { fill: #000; opacity: .38; }
-    .n-slab { fill: var(--n-slab); transition: fill 1.5s ease; }
-    .n-cap { fill: var(--n-cap); transition: fill 1.5s ease; }
-    .n-plinth { fill: var(--n-plinth); }
-    .n-thr { fill: #151820; }
-    .n-frame { fill: none; stroke: #0b0d11; stroke-width: 1.7; }
-    .n-mull { stroke: #0b0d11; stroke-width: .9; }
-    .n-refl { fill: #bfe3ff; opacity: .10; }
-    #sec-sky.phase-dusk .n-refl { opacity: .07; } #sec-sky.phase-night .n-refl { opacity: .04; }
-    .n-garage-l { stroke: rgba(255,255,255,.14); stroke-width: .5; }
-    .n-led { fill: #ffd9a0; opacity: .15; transition: opacity .8s; }
-    .n-sconce { fill: #ffe7b0; opacity: .25; transition: opacity .8s; }
-    #sec-sky.phase-dusk .n-led, #sec-sky.phase-dusk .n-sconce { opacity: .9; }
-    #sec-sky.phase-night .n-led, #sec-sky.phase-night .n-sconce { opacity: 1; filter: drop-shadow(0 0 3px #ffd36b); }
-    .n-doorglass { fill: rgba(20,32,42,.88); }
-    .n-doorglow { fill: #ffd9a0; opacity: 0; transition: opacity .8s; }
-    #sec-sky.phase-dusk .n-doorglow { opacity: .45; } #sec-sky.phase-night .n-doorglow { opacity: .8; }
-    .n-handle { fill: #dfe5ec; }
-    .n-plaque { fill: #e9eef5; } .n-plaque-t { fill: #1a212c; font: 800 3.4px Arial, sans-serif; text-anchor: middle; }
-    .n-deck { fill: var(--n-deck); transition: fill 1.5s ease; }
-    .n-deckl { stroke: var(--n-deckl); stroke-width: .45; }
-    .n-deckhi { fill: #fff; opacity: .10; }
-    .n-deckshadow { fill: #000; opacity: .28; }
-    .n-grass { fill: var(--n-grass); } .n-shrub { fill: var(--n-shrub); }
-    .n-blade { stroke: var(--n-plant); stroke-width: .5; fill: none; }
-    .n-conc { fill: var(--n-conc); } .n-conchi { fill: #fff; opacity: .25; }
-    .n-dark { fill: var(--n-dark); } .n-plant { fill: var(--n-plant); }
-    .n-hedge { fill: var(--n-hedge); } .n-hedge2 { fill: var(--n-hedge2); }
-    .n-con { fill: var(--n-con); } .n-con2 { fill: var(--n-con2); }
-  </style>
   <script>
-  /* Rumah utama modern: kubus charcoal 2 lantai, kaca besar, atap datar + panel surya, dek kayu, pagar tanaman, bangku beton */
+  /* Halaman dan taman realistis: rumput bergaris, jalan setapak, kolam, kebun bunga, pohon, bangku, lampu taman */
   (function () {
-    var NS = 'http://www.w3.org/2000/svg';
-    function build() {
-      var H = document.getElementById('houseG'), front = document.getElementById('frontLife'), host = document.getElementById('hzPanels');
-      if (!H || !front || !host) return false;
-      var rooms = H.querySelectorAll('.room');
-      if (rooms.length < 8) return false;
-      if (H.querySelector('.n-x')) return true;
+    var NS = 'http://www.w3.org/2000/svg', svg = document.querySelector('#sec-sky .sun-svg'), pan = document.getElementById('hzPanels'), front = document.getElementById('frontLife'), lamps = document.getElementById('hzLamps');
+    if (!svg || !pan || !front || !lamps || document.getElementById('yardLawn')) return;
+    function mk(tag, a, p) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); if (p) p.appendChild(e); return e; }
+    var sd = 11; function rnd() { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }
+    var defs = svg.querySelector('defs');
+    var gs = mk('linearGradient', { id: 'gLawnShade', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    mk('stop', { offset: 0, 'stop-color': '#000', 'stop-opacity': 0 }, gs); mk('stop', { offset: 1, 'stop-color': '#000', 'stop-opacity': .3 }, gs);
+    var gw = mk('linearGradient', { id: 'gWater', x1: 0, y1: 0, x2: 0, y2: 1 }, defs);
+    mk('stop', { offset: 0, 'stop-color': '#7fd0ee' }, gw); mk('stop', { offset: 1, 'stop-color': '#2b7aa5' }, gw);
 
-      function el(tag, a) { var e = document.createElementNS(NS, tag); for (var k in a) e.setAttribute(k, a[k]); e.setAttribute('class', ((a['class'] || '') + ' n-x').trim()); return e; }
-      var firstRoom = rooms[0];
-      function bg(tag, a) { var e = el(tag, a); H.insertBefore(e, firstRoom); return e; }   // di belakang ruangan
-      function ov(tag, a) { var e = el(tag, a); H.appendChild(e); return e; }               // di depan ruangan
-
-      // 1) sembunyikan rumah lama (ruangan, panel atap, cahaya tetap dipakai)
-      Array.prototype.slice.call(H.children).forEach(function (c) {
-        if (c.classList.contains('room') || c.classList.contains('roofpanel') || c.id === 'houseGlow') return;
-        c.classList.add('m-hide');
-      });
-      Array.prototype.slice.call(front.children).forEach(function (c) {
-        if (c.tagName === 'g' && !c.classList.contains('garden')) return;           // kunang-kunang & kupu-kupu tetap
-        c.classList.add('m-hide');
-      });
-      host.querySelectorAll('.tree').forEach(function (t) { var r = t.querySelector('rect.trunk'); if (r && Math.abs(parseFloat(r.getAttribute('x')) - 558.2) < 2.5) t.classList.add('m-hide'); });
-      var glow = document.getElementById('houseGlow'); if (glow) { glow.setAttribute('cx', 408); glow.setAttribute('cy', 168); glow.setAttribute('rx', 195); glow.setAttribute('ry', 88); }
-      // bukit depan diratakan di sekitar rumah supaya dasar rumah & dek terlihat utuh
-      var hill = document.querySelector('.hill-f'); if (hill) hill.setAttribute('d', 'M0 200 L0 196 C120 184 220 200 262 192 L548 192 C600 188 640 190 680 194 S760 196 800 190 L800 215 L0 215 Z');
-
-      // 2) ruangan dipindah ke jendela kaca besar (4 atas, 4 bawah), lampu 1-8 tetap sama
-      var FX = [332, 374, 416, 458], WW = 40, WH = 25.5, UY = 136, LY = 173, S = 0.85;
-      rooms.forEach(function (r, i) { var x = FX[i % 4], y = i < 4 ? UY : LY; r.setAttribute('transform', 'translate(' + x + ',' + y + ') scale(' + S + ')'); });
-
-      // 3) massa bangunan: lantai bawah (lebih lebar) + kubus lantai atas yang masuk ke dalam
-      bg('rect', { x: 298, y: 168, width: 216, height: 34, class: 'n-wall' });
-      bg('rect', { x: 326, y: 130, width: 178, height: 34, class: 'n-wall' });
-      // panel cladding: sambungan vertikal + beberapa panel lebih terang
-      for (var x1 = 298; x1 < 514; x1 += 9) bg('line', { x1: x1, y1: 168, x2: x1, y2: 202, class: 'n-seam' });
-      for (var x2 = 326; x2 < 504; x2 += 11) bg('line', { x1: x2, y1: 130, x2: x2, y2: 164, class: 'n-seam' });
-      bg('line', { x1: 326, y1: 147, x2: 504, y2: 147, class: 'n-seam' });
-      var sd = 5; function rnd() { sd = (sd * 9301 + 49297) % 233280; return sd / 233280; }
-      for (var p = 0; p < 16; p++) { var px = 298 + Math.floor(rnd() * 24) * 9; bg('rect', { x: px, y: 168, width: 9, height: 34, class: 'n-hi' }); }
-      for (var q = 0; q < 10; q++) { var qx = 326 + Math.floor(rnd() * 16) * 11; bg('rect', { x: qx, y: 130, width: 11, height: 34, class: 'n-hi' }); }
-      bg('rect', { x: 298, y: 168, width: 216, height: 3, class: 'n-ao' });
-      // pelat antar-lantai + atap datar dengan tepi putih tipis
-      bg('rect', { x: 320, y: 163.5, width: 190, height: 4.5, class: 'n-slab' });
-      bg('rect', { x: 320, y: 163.5, width: 190, height: .8, class: 'n-cap' });
-      bg('rect', { x: 322, y: 125, width: 186, height: 5, class: 'n-slab' });
-      bg('rect', { x: 322, y: 124.3, width: 186, height: 1.3, class: 'n-cap' });
-      // fondasi
-      bg('rect', { x: 298, y: 198.5, width: 216, height: 3.5, class: 'n-plinth' });
-
-      // 4) kusen hitam, sekat kaca (3 panel), pantulan langit, ambang
-      for (var i = 0; i < 8; i++) {
-        var x = FX[i % 4], y = i < 4 ? UY : LY;
-        ov('rect', { x: x, y: y, width: WW, height: WH, fill: 'url(#dGlass)' });
-        ov('rect', { x: x, y: y, width: WW, height: WH, class: 'n-refl' });
-        ov('line', { x1: x + WW / 3, y1: y, x2: x + WW / 3, y2: y + WH, class: 'n-mull' });
-        ov('line', { x1: x + 2 * WW / 3, y1: y, x2: x + 2 * WW / 3, y2: y + WH, class: 'n-mull' });
-        if (i >= 4) { // pintu geser: gagang
-          ov('rect', { x: x + WW / 3 - 2.2, y: y + 11, width: .8, height: 5, class: 'n-handle' });
-          ov('rect', { x: x + 2 * WW / 3 + 1.4, y: y + 11, width: .8, height: 5, class: 'n-handle' });
-        }
-        ov('rect', { x: x, y: y, width: WW, height: WH, class: 'n-frame' });
-        if (i >= 4) ov('rect', { x: x - 1, y: y + WH, width: WW + 2, height: 2.6, class: 'n-thr' });
-        else ov('rect', { x: x - 1, y: y + WH, width: WW + 2, height: 1.6, class: 'n-thr' });
-      }
-      // pintu garasi (ruangan 8): panel seksional
-      for (var gl = 1; gl < 4; gl++) ov('line', { x1: FX[3], y1: LY + gl * 6.4, x2: FX[3] + WW, y2: LY + gl * 6.4, class: 'n-garage-l' });
-
-      // 5) sayap kiri: pintu masuk kaca, plakat nomor, lampu dinding
-      ov('rect', { x: 302, y: 172.5, width: 18, height: 27, rx: .4, fill: '#0b0d11' });
-      ov('rect', { x: 303.4, y: 174, width: 15.2, height: 24.5, class: 'n-doorglass' });
-      ov('rect', { x: 303.4, y: 174, width: 15.2, height: 24.5, class: 'n-doorglow' });
-      ov('rect', { x: 303.4, y: 174, width: 15.2, height: 24.5, fill: 'url(#dGlass)' });
-      ov('line', { x1: 311, y1: 174, x2: 311, y2: 198.5, class: 'n-mull' });
-      ov('rect', { x: 314.4, y: 183, width: .9, height: 7, rx: .4, class: 'n-handle' });
-      ov('rect', { x: 322.6, y: 187, width: 7, height: 4.6, rx: .6, class: 'n-plaque' });
-      var tx = ov('text', { x: 326.1, y: 190.4, class: 'n-plaque-t' }); tx.textContent = '89';
-      ov('circle', { cx: 324.5, cy: 180, r: 1.4, class: 'n-sconce' });
-      ov('rect', { x: 298, y: 168, width: 3, height: 34, class: 'n-seam', fill: 'none' });
-
-      // 6) strip LED di bawah pelat & tepi atap, lampu dinding kanan
-      ov('rect', { x: 328, y: 164.4, width: 174, height: 1, rx: .5, class: 'n-led' });
-      ov('rect', { x: 300, y: 168.4, width: 212, height: 1, rx: .5, class: 'n-led' });
-      [[507.5, 180], [507.5, 150]].forEach(function (c) { ov('circle', { cx: c[0], cy: c[1], r: 1.4, class: 'n-sconce' }); });
-
-      // 7) panel surya berjajar di atap datar + rel penyangga
-      ov('rect', { x: 330, y: 122.6, width: 176, height: 1.2, fill: '#7b8696' });
-      H.querySelectorAll('.roofpanel').forEach(function (pn, n) {
-        var cx = 338 + n * 23, cy = 119.2;
-        pn.setAttribute('x', cx - 9.5); pn.setAttribute('y', cy - 2.8); pn.setAttribute('width', 19); pn.setAttribute('height', 5.6);
-        pn.setAttribute('transform', 'rotate(-10 ' + cx + ' ' + cy + ')');
-        H.appendChild(pn);
-        ov('line', { x1: cx - 5, y1: cy + 2.4, x2: cx - 5, y2: 122.8, stroke: '#7b8696', 'stroke-width': .8 });
-        ov('line', { x1: cx + 5, y1: cy + .8, x2: cx + 5, y2: 122.8, stroke: '#7b8696', 'stroke-width': .8 });
-      });
-      // inverter di sayap kanan + kabel dari atap
-      ov('path', { d: 'M506.5 124 L506.5 177', class: 'wire' });
-      ov('rect', { x: 501, y: 177, width: 11, height: 14, rx: 1.4, class: 'inverter' });
-      ov('circle', { cx: 506.5, cy: 181, r: 1.2, class: 'inv-led' });
-
-      // 8) halaman: bayangan, petak rumput, dek kayu, batu pijakan, bangku beton + tanaman
-      var anchor = front.firstChild;
-      function fr(tag, a) { var e = el(tag, a); front.insertBefore(e, anchor); return e; }
-      fr('rect', { x: 326, y: 190.2, width: 176, height: 2.6, rx: 1, class: 'n-grass' });
-      for (var s = 0; s < 14; s++) fr('ellipse', { cx: 332 + s * 12.6, cy: 190.8, rx: 5.2, ry: 2.3, class: 'n-shrub' });
-      for (var b = 0; b < 40; b++) { var bx = 328 + b * 4.4 + rnd() * 2; fr('path', { d: 'M' + bx + ' 192.6 q-.3 -2.6 .8 -3.6', class: 'n-blade' }); }
-      // dek kayu
-      fr('rect', { x: 268, y: 192.6, width: 276, height: 12, class: 'n-deck' });
-      [194.6, 196.7, 199, 201.4, 204].forEach(function (yy) { fr('line', { x1: 268, y1: yy, x2: 544, y2: yy, class: 'n-deckl' }); });
-      var seams = [[192.6, 194.6], [194.6, 196.7], [196.7, 199], [199, 201.4], [201.4, 204]];
-      seams.forEach(function (sm, k) { for (var v = 0; v < 12; v++) { var vx = 272 + ((v * 23 + k * 11) % 270); fr('line', { x1: vx, y1: sm[0], x2: vx, y2: sm[1], class: 'n-deckl' }); } });
-      fr('rect', { x: 268, y: 192.6, width: 276, height: 1.6, class: 'n-deckshadow' });
-      fr('rect', { x: 268, y: 192.6, width: 276, height: .5, class: 'n-deckhi' });
-      // batu pijakan beton dari dek ke dalam taman
-      fr('rect', { x: 395, y: 190.9, width: 30, height: 1.7, rx: .5, class: 'n-conc' });
-      // bangku beton panjang dengan kotak tanaman hitam di sisi kanan
-      fr('rect', { x: 512, y: 183.5, width: 36, height: 9.4, class: 'n-conc' });
-      fr('rect', { x: 512, y: 183.5, width: 36, height: 1.2, class: 'n-conchi' });
-      fr('rect', { x: 514, y: 179.3, width: 32, height: 4.2, rx: .4, class: 'n-dark' });
-      [520, 527, 534, 541].forEach(function (cx2, n) { fr('ellipse', { cx: cx2, cy: 179, rx: 4.6, ry: 3.2 + (n % 2) * .8, class: 'n-plant' }); });
-
-      // 9) pagar tanaman rimbun di kiri dan kanan + pohon cemara tinggi (di belakang rumah)
-      function hb(cx, cy, rx, ry, cls) { var e = el('ellipse', { cx: cx, cy: cy, rx: rx, ry: ry, class: cls }); host.insertBefore(e, H); }
-      [[274, 176, 16, 20], [259, 185, 12, 13], [289, 187, 11, 12]].forEach(function (h) { hb(h[0], h[1], h[2], h[3], 'n-hedge'); });
-      [[270, 169, 9, 11], [285, 180, 6, 7], [258, 181, 6, 7]].forEach(function (h) { hb(h[0], h[1], h[2], h[3], 'n-hedge2'); });
-      [[554, 176, 14, 19], [568, 186, 12, 12], [541, 187, 10, 10]].forEach(function (h) { hb(h[0], h[1], h[2], h[3], 'n-hedge'); });
-      [[551, 169, 8, 10], [566, 181, 6, 7]].forEach(function (h) { hb(h[0], h[1], h[2], h[3], 'n-hedge2'); });
-      var cxn = 588;
-      for (var t = 0; t < 4; t++) {
-        var base = 195 - t * 12, w = 14 - t * 2.4;
-        var pg = el('polygon', { points: (cxn - w) + ',' + base + ' ' + cxn + ',' + (base - 20) + ' ' + (cxn + w) + ',' + base, class: t % 2 ? 'n-con2' : 'n-con' });
-        host.insertBefore(pg, H);
-      }
-      return true;
+    // ===== LAPISAN BELAKANG (di bawah hiasan dinding): rumput, bayangan, jalan setapak, kolam =====
+    var L = mk('g', { id: 'yardLawn' });
+    mk('path', { d: 'M0 191 C150 188 300 192 400 189.6 S650 188 800 191 L800 272 L0 272 Z', class: 'y-lawn' }, L);
+    for (var i = -6; i < 7; i++) { if (i % 2) continue; var x0 = 400 + i * 38, x1 = x0 + 38; mk('polygon', { points: [x0, 190, x1, 190, 400 + (x1 - 400) * 2.4, 272, 400 + (x0 - 400) * 2.4, 272].join(' '), class: 'y-stripe' }, L); }
+    mk('path', { d: 'M0 191 C150 188 300 192 400 189.6 S650 188 800 191 L800 272 L0 272 Z', fill: 'url(#gLawnShade)' }, L);
+    mk('polygon', { points: '150,190 650,190 676,199 124,199', class: 'y-shadow' }, L);
+    mk('ellipse', { cx: 400, cy: 207, rx: 270, ry: 30, fill: 'url(#gLamp)', class: 'y-glow' }, L);
+    // jalan setapak berpaving dengan perspektif
+    mk('polygon', { points: '372,190 428,190 472,272 328,272', class: 'y-path' }, L);
+    [199, 209, 221, 236, 254].forEach(function (y) { var h = 28 + (y - 190) * .55; mk('line', { x1: 400 - h, y1: y, x2: 400 + h, y2: y, class: 'y-joint' }, L); });
+    mk('line', { x1: 400, y1: 190, x2: 400, y2: 272, class: 'y-joint' }, L);
+    mk('rect', { x: 153, y: 185.5, width: 494, height: 4.5, class: 'y-plinth' }, L);
+    // rumput liar dan semanggi
+    for (var t = 0; t < 90; t++) {
+      var y = 195 + rnd() * 74, x = rnd() * 800, h = 28 + (y - 190) * .55; if (Math.abs(x - 400) < h + 4) continue; if (x > 62 && x < 160 && y > 228 && y < 258) continue;
+      var k = 1 + (y - 190) / 60;
+      mk('path', { d: 'M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' l' + (-1.2 * k).toFixed(1) + ' ' + (-3.4 * k).toFixed(1) + ' M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' l0 ' + (-4 * k).toFixed(1) + ' M' + x.toFixed(1) + ' ' + y.toFixed(1) + ' l' + (1.2 * k).toFixed(1) + ' ' + (-3.4 * k).toFixed(1), class: 'y-tuft' }, L);
     }
+    // kolam kecil dengan batu tepi, teratai
+    var P = mk('g', { class: 'y-pond' }, L);
+    mk('ellipse', { cx: 110, cy: 244, rx: 47, ry: 12.5, fill: '#6f7886' }, P);
+    mk('ellipse', { cx: 110, cy: 243.5, rx: 43, ry: 10, fill: 'url(#gWater)' }, P);
+    mk('ellipse', { cx: 96, cy: 241, rx: 16, ry: 2.2, fill: '#fff', opacity: .35, class: 'y-shimmer' }, P);
+    for (var r = 0; r < 18; r++) { var a = r / 18 * Math.PI * 2; mk('ellipse', { cx: 110 + Math.cos(a) * 46, cy: 244 + Math.sin(a) * 11.8, rx: 4.2 + rnd() * 2, ry: 2.6 + rnd(), fill: ['#8a93a1', '#9ca5b3', '#737c8a'][r % 3] }, P); }
+    [[100, 245, 6], [122, 241, 5], [114, 248, 4.5]].forEach(function (p) { mk('ellipse', { cx: p[0], cy: p[1], rx: p[2], ry: p[2] * .42, fill: '#3f9b58' }, P); });
+    mk('circle', { cx: 122, cy: 240.4, r: 1.7, fill: '#ff9ecb' }, P); mk('circle', { cx: 100, cy: 244.2, r: 1.5, fill: '#fff' }, P);
+    pan.parentNode.insertBefore(L, pan.nextSibling);
 
-    // gradien kaca (dipakai jendela & pintu)
-    function defsInit() {
-      var svg = document.querySelector('.sun-svg'); if (!svg) return;
-      var defs = svg.querySelector('defs');
-      if (defs && !document.getElementById('dGlass')) {
-        var g1 = document.createElementNS(NS, 'linearGradient'); g1.id = 'dGlass'; g1.setAttribute('x1', 0); g1.setAttribute('y1', 0); g1.setAttribute('x2', 1); g1.setAttribute('y2', 1);
-        g1.innerHTML = '<stop offset="0" stop-color="#fff" stop-opacity=".24"/><stop offset=".45" stop-color="#fff" stop-opacity=".04"/><stop offset="1" stop-color="#000" stop-opacity=".2"/>';
-        defs.appendChild(g1);
+    // ===== LAPISAN DEPAN (di atas tiang lampu): bedeng bunga, semak, pohon, bangku, lampu taman =====
+    var F = mk('g', { id: 'yardTop' }), fc = ['#ff7aa8', '#ffd36b', '#ffffff', '#c9a0ff', '#ff8a5c', '#7ad7ff'];
+    function shrub(cx, cy, r) { var g = mk('g', { class: 'y-shrub' }, F); mk('circle', { cx: cx, cy: cy, r: r, fill: '#2f7d46' }, g); mk('circle', { cx: cx - r * .3, cy: cy - r * .3, r: r * .7, fill: '#3f9b58' }, g); mk('circle', { cx: cx - r * .45, cy: cy - r * .45, r: r * .3, fill: '#5cc27a', opacity: .7 }, g); }
+    function bed(x0, x1, y0, y1) {
+      mk('rect', { x: x0, y: y0, width: x1 - x0, height: y1 - y0, rx: 5, class: 'y-mulch' }, F);
+      for (var i = 0; i < 26; i++) {
+        var x = x0 + 6 + rnd() * (x1 - x0 - 12), y = y0 + 4 + rnd() * (y1 - y0 - 6), s = 1 + (y - 190) / 45, g = mk('g', { class: 'flw', style: 'animation-delay:' + (-rnd() * 3).toFixed(1) + 's' }, F);
+        mk('line', { x1: x, y1: y, x2: x, y2: y - 5 * s, stroke: '#3d8b4e', 'stroke-width': .9 }, g); mk('circle', { cx: x, cy: y - 5 * s, r: 1.9 * s, fill: fc[i % 6] }, g); mk('circle', { cx: x, cy: y - 5 * s, r: .7 * s, fill: '#fff3b0' }, g);
       }
     }
-    function go() { defsInit(); return build(); }
-    if (!go()) { document.addEventListener('DOMContentLoaded', go); window.addEventListener('load', function () { setTimeout(go, 200); }); }
+    bed(176, 330, 198, 214); bed(470, 624, 198, 214);
+    shrub(168, 205, 9); shrub(636, 205, 9); shrub(352, 192, 6); shrub(448, 192, 6);
+    // pot terakota di sisi jalan
+    [[366, 192], [434, 192]].forEach(function (p) { var g = mk('g', {}, F); mk('polygon', { points: [p[0] - 5, p[1], p[0] + 5, p[1], p[0] + 3.5, p[1] + 8, p[0] - 3.5, p[1] + 8].join(' '), fill: '#c4693f' }, g); mk('rect', { x: p[0] - 5.6, y: p[1] - 1.5, width: 11.2, height: 2.4, rx: 1, fill: '#d97a4a' }, g); mk('circle', { cx: p[0], cy: p[1] - 4, r: 4.8, fill: '#3f9b58' }, g); mk('circle', { cx: p[0] - 1.4, cy: p[1] - 5, r: 2, fill: '#5cc27a' }, g); });
+    // lampu taman di sisi jalan setapak
+    [[340, 218], [460, 218], [326, 248], [474, 248]].forEach(function (p) { var s = 1 + (p[1] - 190) / 90; mk('rect', { x: p[0] - .9 * s, y: p[1] - 9 * s, width: 1.8 * s, height: 9 * s, fill: '#2b323d' }, F); mk('circle', { cx: p[0], cy: p[1] - 10 * s, r: 2.4 * s, class: 'm-light' }, F); });
+    // bangku taman kayu
+    var B = mk('g', { class: 'y-bench' }, F);
+    mk('rect', { x: 562, y: 224, width: 4, height: 9, fill: '#2b323d' }, B); mk('rect', { x: 612, y: 224, width: 4, height: 9, fill: '#2b323d' }, B);
+    mk('rect', { x: 558, y: 220, width: 62, height: 5, rx: 1.2, class: 'm-fence' }, B); mk('rect', { x: 558, y: 208, width: 62, height: 3.4, rx: 1, class: 'm-fence' }, B); mk('rect', { x: 558, y: 213.6, width: 62, height: 3.4, rx: 1, class: 'm-fence' }, B);
+    mk('rect', { x: 562, y: 208, width: 3.2, height: 13, class: 'm-fence' }, B); mk('rect', { x: 613, y: 208, width: 3.2, height: 13, class: 'm-fence' }, B);
+    // pohon halaman depan
+    function tree(x, base, s) {
+      var g = mk('g', { class: 'y-tree' }, F);
+      mk('ellipse', { cx: x + 6 * s, cy: base + 1, rx: 22 * s, ry: 4 * s, fill: 'rgba(0,0,0,.22)' }, g);
+      mk('path', { d: 'M' + (x - 4.5 * s) + ' ' + base + ' L' + (x - 3 * s) + ' ' + (base - 56 * s) + ' L' + (x + 3 * s) + ' ' + (base - 56 * s) + ' L' + (x + 4.5 * s) + ' ' + base + ' Z', fill: '#6b4a31' }, g);
+      [[0, -66, 26, '#2f7d46'], [-18, -54, 19, '#2a7040'], [18, -54, 19, '#2a7040'], [-6, -80, 18, '#3f9b58'], [11, -70, 16, '#3a9250']].forEach(function (c) { mk('circle', { cx: x + c[0] * s, cy: base + c[1] * s, r: c[2] * s, fill: c[3] }, g); });
+      [[-9, -76, 7], [8, -66, 6], [-2, -88, 5]].forEach(function (c) { mk('circle', { cx: x + c[0] * s, cy: base + c[1] * s, r: c[2] * s, fill: '#7bd68f', opacity: .35 }, g); });
+    }
+    tree(96, 224, .95); tree(734, 216, .8);
+    lamps.parentNode.insertBefore(F, lamps.nextSibling);
+  })();
+  </script>
+  <script>
+  (function () {
+    var IC = {
+      home: '<path d="M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10"/>',
+      energy: '<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',
+      lamp: '<path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.5 1 2.5h6c0-1 .2-1.7 1-2.5A6 6 0 0 0 12 3z"/>',
+      voice: '<rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/>',
+      more: '<rect x="4" y="4" width="7" height="7" rx="2"/><rect x="13" y="4" width="7" height="7" rx="2"/><rect x="4" y="13" width="7" height="7" rx="2"/><rect x="13" y="13" width="7" height="7" rx="2"/>'
+    };
+    var MAIN = [['home', 'Beranda'], ['energy', 'Energi'], ['lamp', 'Lampu'], ['voice', 'Suara']];
+    var MORE = [['sensor', 'Sensor tegangan'], ['history', 'Riwayat'], ['visitors', 'Perangkat online'], ['ai', 'Asisten AI'], ['calib', 'Kalibrasi']];
+    var side = document.querySelector('.sidebar');
+    if (!side || document.getElementById('bnav')) return;
+    function go(v) { var a = document.querySelector('.nav-link[data-go="' + v + '"]'); if (a) a.click(); }
+    function el(tag, cls, html, id) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; if (id) e.id = id; return e; }
+
+    var nav = el('nav', 'bnav', '', 'bnav'); nav.setAttribute('aria-label', 'Navigasi utama');
+    var sheet = el('div', 'bnav-sheet', '', 'bnavSheet'), btns = {}, more;
+    MAIN.forEach(function (m) {
+      var b = el('button', '', '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC[m[0]] + '</svg><span>' + m[1] + '</span>'); b.type = 'button';
+      b.onclick = function () { sheet.classList.remove('open'); go(m[0]); }; btns[m[0]] = b; nav.appendChild(b);
+    });
+    more = el('button', '', '<svg viewBox="0 0 24 24" aria-hidden="true">' + IC.more + '</svg><span>Lainnya</span>'); more.type = 'button'; more.setAttribute('aria-expanded', 'false');
+    more.onclick = function (e) { e.stopPropagation(); var o = sheet.classList.toggle('open'); more.setAttribute('aria-expanded', o); }; nav.appendChild(more);
+    MORE.forEach(function (m) { var b = el('button', '', m[1]); b.type = 'button'; b.onclick = function () { sheet.classList.remove('open'); go(m[0]); }; btns[m[0]] = b; sheet.appendChild(b); });
+    document.addEventListener('click', function (e) { if (!sheet.contains(e.target)) { sheet.classList.remove('open'); more.setAttribute('aria-expanded', 'false'); } });
+    document.body.appendChild(sheet); document.body.appendChild(nav);
+
+    function sync() {
+      var a = document.querySelector('.nav-link.active'), v = a ? a.getAttribute('data-go') : 'home', inMore = false;
+      Object.keys(btns).forEach(function (k) { var on = k === v; btns[k].classList.toggle('on', on); if (on && MORE.some(function (m) { return m[0] === k; })) inMore = true; });
+      more.classList.toggle('on', inMore);
+    }
+    new MutationObserver(sync).observe(side, { attributes: true, subtree: true, attributeFilter: ['class'] }); sync();
+
+    // Tombol ke atas
+    var up = el('button', 'totop', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 15l6-6 6 6"/></svg>'); up.type = 'button'; up.setAttribute('aria-label', 'Kembali ke atas');
+    up.onclick = function () { window.scrollTo({ top: 0, behavior: 'smooth' }); }; document.body.appendChild(up);
+    window.addEventListener('scroll', function () { up.classList.toggle('show', window.scrollY > 700); }, { passive: true });
+
+    // Penanda offline
+    var pill = el('div', 'offline-pill', 'Tidak ada internet. Data real-time terhenti.'); pill.setAttribute('role', 'status'); document.body.appendChild(pill);
+    function net() { pill.classList.toggle('show', !navigator.onLine); }
+    window.addEventListener('offline', net); window.addEventListener('online', function () { net(); if (typeof showToast === 'function') showToast('Internet tersambung kembali', 'ok'); }); net();
+
+    // Judul tab hidup: tegangan dan baterai tampil di tab walau sedang di jendela lain
+    var base = document.title;
+    setInterval(function () {
+      var v = document.getElementById('heroVolt'), p = document.getElementById('heroPct');
+      if (v && p && /[1-9]/.test(v.textContent)) document.title = v.textContent.trim() + ' · ' + p.textContent.trim() + ' · ' + base;
+    }, 3000);
   })();
   </script>
 </body>
