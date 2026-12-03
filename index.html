@@ -1425,6 +1425,23 @@
     html body .hud-panel.sidebar { overflow-y: auto; scrollbar-width: thin; }
     html body .sb-nav { flex: 1 0 auto; overflow: visible; }
     html body #openSettings { color: var(--text-primary); }
+
+    /* ================= LANGIT BERWARNA MENGIKUTI FASE & CUACA (tidak lagi hitam) ================= */
+    @property --g { syntax: '<percentage>'; inherits: false; initial-value: 0%; }
+    #sec-sky { --sA: #1f78d1; --sB: #57a9ee; --sC: #bfe2f8; --gA: #76859a; --gB: #98a5b6; --gC: #c6cfda; }
+    #sec-sky.phase-dusk { --sA: #232a66; --sB: #8d4a86; --sC: #ff9a63; --gA: #353852; --gB: #66607a; --gC: #b38b7e; }
+    #sec-sky.phase-night { --sA: #060c22; --sB: #0f1c44; --sC: #1d3166; --gA: #0b0f1e; --gB: #151c30; --gC: #242e47; }
+    #sec-sky .sky-stage { --g: 0%; transition: --g 1.8s ease;
+      background: linear-gradient(180deg, color-mix(in srgb, var(--gA) var(--g), var(--sA)) 0%, color-mix(in srgb, var(--gB) var(--g), var(--sB)) 55%, color-mix(in srgb, var(--gC) var(--g), var(--sC)) 100%); }
+    #sec-sky .sky-stage.w-part { --g: 14%; } #sec-sky .sky-stage.w-cloud { --g: 52%; } #sec-sky .sky-stage.w-rain { --g: 78%; }
+    #sec-sky .sky-stage.w-storm { --g: 92%; } #sec-sky .sky-stage.w-snow { --g: 38%; } #sec-sky .sky-stage.w-fog { --g: 66%; }
+    .sky-stage::before { background: linear-gradient(180deg, rgba(14, 20, 34, 0.55), rgba(14, 20, 34, 0.08) 85%); }
+    /* Teks di atas langit selalu putih agar terbaca di tema gelap maupun terang */
+    #sec-sky .sky-hero { color: #fff; --text-primary: #fff; --text-body: #fff; --text-muted: rgba(255, 255, 255, .82); }
+    html[data-theme="light"] #sec-sky .sky-content { text-shadow: 0 1px 10px rgba(0, 0, 0, 0.4); }
+    html[data-theme="light"] #sec-sky .sky-hero .wx-tile, html[data-theme="light"] #sec-sky .sky-hero .sun-stat { background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); }
+    #sec-sky .sky-hero .wx-btn, #sec-sky .sky-hero .sun-toggle { color: #fff; background: rgba(255, 255, 255, .16); border-color: rgba(255, 255, 255, .3); }
+    #sec-sky .sky-hero .wx-btn-primary { background: #fff; color: #0b1d33; }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -4957,6 +4974,85 @@ async function pickGroqModel() {
       const p = document.getElementById('wxPlace'); if (p) p.textContent = wxPlaceText();
     }
 
+    // ================= GOOGLE WEATHER (opsional, perlu kunci API) =================
+    // Kondisi saat ini diambil dari Google Weather API; prakiraan jam/hari dan radiasi surya tetap dari Open-Meteo.
+    const GW_KEY = 'galtech_gweather_key';
+    function gwKey() { try { return (localStorage.getItem(GW_KEY) || '').trim(); } catch (e) { return ''; } }
+    function gwCode(type) {
+      const t = String(type || '').toUpperCase();
+      if (t.includes('THUNDER')) return t.includes('HEAVY') ? 99 : 95;
+      if (t.includes('SNOW') || t.includes('HAIL') || t.includes('SLEET') || t.includes('FLURR')) return 73;
+      if (t.includes('SHOWER')) return t.includes('HEAVY') ? 82 : (t.includes('LIGHT') ? 80 : 81);
+      if (t.includes('RAIN') || t.includes('DRIZZLE')) return t.includes('HEAVY') ? 65 : (t.includes('LIGHT') ? 61 : 63);
+      if (t.includes('FOG') || t.includes('HAZE') || t.includes('MIST')) return 45;
+      if (t === 'CLEAR') return 0; if (t === 'MOSTLY_CLEAR') return 1; if (t === 'PARTLY_CLOUDY') return 2;
+      return 3;
+    }
+    async function wxGoogleMerge(d) {
+      d._src = 'om'; delete d._gerr;
+      const key = gwKey(); if (!key) return;
+      const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 8000);
+      try {
+        const u = `https://weather.googleapis.com/v1/currentConditions:lookup?key=${encodeURIComponent(key)}&location.latitude=${wxCfg.lat}&location.longitude=${wxCfg.lon}&languageCode=id`;
+        const r = await fetch(u, { signal: ctrl.signal });
+        if (!r.ok) { let m = 'HTTP ' + r.status; try { const j = await r.json(); if (j.error && j.error.message) m = j.error.message; } catch (e) {} throw new Error(m); }
+        const g = await r.json(), c = d.current;
+        const temp = (t) => { if (!t || t.degrees == null) return null; const k = t.unit === 'FAHRENHEIT' ? (t.degrees - 32) * 5 / 9 : t.degrees; return wxCfg.unit === 'fahrenheit' ? k * 9 / 5 + 32 : k; };
+        const t1 = temp(g.temperature), t2 = temp(g.feelsLikeTemperature);
+        if (t1 != null) c.temperature_2m = t1; if (t2 != null) c.apparent_temperature = t2;
+        if (g.relativeHumidity != null) c.relative_humidity_2m = g.relativeHumidity;
+        if (g.cloudCover != null) c.cloud_cover = g.cloudCover;
+        if (g.uvIndex != null) c.uv_index = g.uvIndex;
+        if (typeof g.isDaytime === 'boolean') c.is_day = g.isDaytime ? 1 : 0;
+        if (g.weatherCondition && g.weatherCondition.type) c.weather_code = gwCode(g.weatherCondition.type);
+        if (g.precipitation && g.precipitation.qpf && g.precipitation.qpf.quantity != null) c.precipitation = g.precipitation.qpf.quantity;
+        if (g.wind) {
+          let kmh = g.wind.speed && g.wind.speed.value; if (kmh != null) { if (g.wind.speed.unit === 'MILES_PER_HOUR') kmh *= 1.609344; c.wind_speed_10m = wxCfg.wind === 'ms' ? kmh / 3.6 : (wxCfg.wind === 'mph' ? kmh * 0.621371 : kmh); }
+          if (g.wind.direction && g.wind.direction.degrees != null) c.wind_direction_10m = g.wind.direction.degrees;
+        }
+        d._src = 'google';
+      } catch (e) { d._gerr = e.name === 'AbortError' ? 'waktu habis' : e.message; }
+      finally { clearTimeout(to); }
+    }
+    function wxSetNote(d) {
+      const n = document.getElementById('wxNote'); if (!n || !d) return;
+      if (d._src === 'google') n.textContent = 'Sumber data: Google Weather (kondisi saat ini) + Open-Meteo (prakiraan & radiasi surya).';
+      else if (d._src === 'consensus') n.textContent = 'Sumber data: Open-Meteo. Kondisi saat ini = median 3 model (ECMWF, GFS, ICON); hujan hanya bila minimal 2 model mendeteksi curah hujan.';
+      else if (d._gerr) n.textContent = 'Google Weather gagal (' + d._gerr + '). Sementara memakai Open-Meteo.';
+    }
+
+    // ================= KONSENSUS 3 MODEL CUACA (mengurangi "hujan palsu") =================
+    // Kondisi saat ini = median dari ECMWF, GFS, dan ICON. Hujan hanya dianggap hujan bila curah hujan nyata
+    // terdeteksi oleh minimal 2 model; selain itu kondisi ditentukan dari tutupan awan.
+    function wxConsOn() { try { return JSON.parse(localStorage.getItem('galtech_ui') || '{}').cons !== false; } catch (e) { return true; } }
+    async function wxConsensus(d) {
+      if (!wxConsOn()) return;
+      const M = ['ecmwf_ifs025', 'gfs_seamless', 'icon_seamless'];
+      const ctrl = new AbortController(), to = setTimeout(() => ctrl.abort(), 9000);
+      try {
+        const u = `https://api.open-meteo.com/v1/forecast?latitude=${wxCfg.lat}&longitude=${wxCfg.lon}`
+          + `&current=temperature_2m,relative_humidity_2m,apparent_temperature,precipitation,weather_code,cloud_cover,wind_speed_10m,wind_direction_10m`
+          + `&models=${M.join(',')}&timezone=auto&temperature_unit=${wxCfg.unit}&wind_speed_unit=${wxCfg.wind}`;
+        const r = await fetch(u, { signal: ctrl.signal }); if (!r.ok) throw new Error('HTTP ' + r.status);
+        const j = await r.json(), c = j.current; if (!c) throw new Error('data kosong');
+        const all = (n) => M.map(m => c[n + '_' + m]).filter(v => v != null && isFinite(v));
+        const med = (a) => { if (!a.length) return null; a = a.slice().sort((x, y) => x - y); const k = a.length >> 1; return a.length % 2 ? a[k] : (a[k - 1] + a[k]) / 2; };
+        const cur = d.current, set = (key, n) => { const v = med(all(n)); if (v != null) cur[key] = v; };
+        set('temperature_2m', 'temperature_2m'); set('apparent_temperature', 'apparent_temperature'); set('relative_humidity_2m', 'relative_humidity_2m');
+        set('cloud_cover', 'cloud_cover'); set('wind_speed_10m', 'wind_speed_10m');
+        const wd = med(all('wind_direction_10m')); if (wd != null) cur.wind_direction_10m = wd;
+        const precs = all('precipitation'), codes = all('weather_code'), medP = med(precs) || 0;
+        const rainy = precs.filter(v => v >= 0.2).length >= 2 || medP >= 0.5;
+        let code;
+        if (rainy) code = codes.filter(x => x >= 95).length >= 2 ? 95 : (medP >= 4 ? 65 : (medP >= 1.5 ? 63 : 61));
+        else if (codes.filter(x => x === 45 || x === 48).length >= 2) code = 45;
+        else { const cc = cur.cloud_cover == null ? 50 : cur.cloud_cover; code = cc < 15 ? 0 : (cc < 35 ? 1 : (cc < 65 ? 2 : 3)); }
+        cur.weather_code = code; cur.precipitation = rainy ? medP : Math.min(medP, 0.1);
+        d._src = 'consensus';
+      } catch (e) { d._cerr = e.name === 'AbortError' ? 'waktu habis' : e.message; }
+      finally { clearTimeout(to); }
+    }
+
     async function loadWeather(manual) {
       if (wxLoading) return;
       wxLoading = true;
@@ -4973,9 +5069,11 @@ async function pickGroqModel() {
         if (!r.ok) throw new Error('HTTP ' + r.status);
         const d = await r.json();
         if (!d || !d.current) throw new Error('Data tidak lengkap');
+        await wxGoogleMerge(d);
+        if (d._src !== 'google') await wxConsensus(d);
         wxData = { d, ts: Date.now(), key: wxCacheKey() };
         try { localStorage.setItem('galtech_wx_cache', JSON.stringify(wxData)); } catch (e) {}
-        renderWeather(false);
+        renderWeather(false); wxSetNote(d);
         if (manual) showToast('Cuaca diperbarui.', 'ok');
       } catch (e) {
         let cached = null;
@@ -6261,8 +6359,44 @@ async function pickGroqModel() {
       }
     }
     function curPct() { return parseFloat(wrap.style.left) || 24; }
+    // ---- Mimo bisa ditaruh di mana saja: atap, di dalam rumah, balkon, kursi, pohon, bangku, atap rumah Mimo ----
+    var perch = null;
+    function surfaces() {
+      var hb = room.getBoundingClientRect(), L = [];
+      function add(name, el, f) { if (!el) return; var r = el.getBoundingClientRect(); if (r.width < 2) return; var s = f(r); s.name = name; L.push(s); }
+      add('roof', document.querySelector('#houseG .m-slab'), function (r) { return { x0: r.left + r.width * .03, x1: r.right - r.width * .03, y: r.top + r.height * .25 }; });
+      document.querySelectorAll('#hzPanels .room').forEach(function (e, i) { add('room' + i, e, function (r) { return { x0: r.left + r.width * .12, x1: r.right - r.width * .12, y: r.bottom - r.height * .1 }; }); });
+      add('balcony', document.querySelectorAll('#houseG .m-slabfloor')[1], function (r) { return { x0: r.left + 2, x1: r.right - 2, y: r.top + r.height * .3 }; });
+      add('chair', document.querySelector('#houseG .m-chair'), function (r) { return { x0: r.left - 1, x1: r.right + 1, y: r.top + r.height * .3 }; });
+      var tr = document.querySelectorAll('#yardTop .y-tree'), tf = function (r) { return { x0: r.left + r.width * .3, x1: r.right - r.width * .3, y: r.top + r.height * .42 }; };
+      add('tree1', tr[0], tf); add('tree2', tr[1], tf);
+      add('bench', document.querySelector('#yardTop .y-bench'), function (r) { return { x0: r.left + 2, x1: r.right - 2, y: r.top + r.height * .5 }; });
+      add('mimohome', document.querySelector('.mimo-home'), function (r) { return { x0: r.left + r.width * .2, x1: r.right - r.width * .2, y: r.top + r.height * .1 }; });
+      L.push({ name: 'ground', x0: hb.left, x1: hb.right, y: hb.bottom - hb.height * .024 });
+      return L;
+    }
+    function surfaceBy(n) { var L = surfaces(); for (var i = 0; i < L.length; i++) if (L[i].name === n) return L[i]; return null; }
+    function perchRange() {
+      if (!perch) return null; var s = surfaceBy(perch.name); if (!s) return null; var hb = room.getBoundingClientRect();
+      var lo = (s.x0 - hb.left) / hb.width * 100 + 1.5, hi = (s.x1 - hb.left) / hb.width * 100 - 1.5; if (hi < lo) lo = hi = (lo + hi) / 2; return { lo: lo, hi: hi };
+    }
+    function placeOn(name, pct) {
+      var hb = room.getBoundingClientRect(), s = name && name !== 'ground' ? surfaceBy(name) : null;
+      perch = s ? { name: name } : null;
+      var p = isFinite(pct) ? +pct : curPct(), rg = perchRange(); if (rg) p = Math.max(rg.lo, Math.min(rg.hi, p));
+      wrap.style.transition = 'left .5s ease, bottom .55s cubic-bezier(.3,1.5,.5,1)';
+      wrap.style.left = Math.max(3, Math.min(96, p)) + '%'; wrap.style.bottom = s ? (hb.bottom - s.y) + 'px' : '';
+      setTimeout(function () { wrap.style.transition = ''; }, 600);
+      try { localStorage.setItem('galtech_cat_perch', JSON.stringify({ name: s ? name : 'ground', left: p })); } catch (e) {}
+    }
+    function toGround() { if (!perch) return 0; placeOn('ground', curPct()); return 600; }
+    function relayout() { if (!perch) return; var s = surfaceBy(perch.name); if (s) wrap.style.bottom = (room.getBoundingClientRect().bottom - s.y) + 'px'; }
+    if (window.ResizeObserver) new ResizeObserver(relayout).observe(room);
+    var LAND = { roof: 'Mimo berjemur di atas atap!', balcony: 'Mimo bersantai di balkon.', chair: 'Mimo duduk manis di kursi santai.', tree1: 'Mimo memanjat pohon!', tree2: 'Mimo memanjat pohon!', bench: 'Mimo duduk di bangku taman.', mimohome: 'Mimo naik ke atap rumahnya sendiri!', ground: 'Mimo mendarat di halaman.' };
+    function landMsg(n) { return /^room/.test(n) ? 'Mimo masuk ke dalam rumah. Hangat!' : (LAND[n] || 'Mimo mendarat.'); }
+
     function walkTo(p, speed) {
-      p = Math.max(6, Math.min(92, p)); var d = Math.abs(p - curPct()); if (d < 1) return 0;
+      p = Math.max(6, Math.min(92, p)); var rg0 = perchRange(); if (rg0) p = Math.max(rg0.lo, Math.min(rg0.hi, p)); var d = Math.abs(p - curPct()); if (d < 1) return 0;
       var sec_ = Math.max(.4, d * (speed || .07));
       wrap.style.transition = 'left ' + sec_ + 's linear'; room.classList.add('walk'); wrap.style.left = p + '%';
       clearTimeout(tWalk); tWalk = setTimeout(function () { room.classList.remove('walk'); }, sec_ * 1000);
@@ -6283,7 +6417,7 @@ async function pickGroqModel() {
       if (hunger > 92) { say('Mimo masih kenyang. Nanti ya!'); return; }
       emit('feed');
       setSleep(false); var f = document.createElement('span'); f.className = 'cat-fish'; f.textContent = '🐟';
-      f.style.left = (wrap.offsetLeft - 8) + 'px'; f.style.bottom = '4%'; room.appendChild(f); say('Mimo mengendus ikannya...');
+      f.style.left = (wrap.offsetLeft - 8) + 'px'; f.style.bottom = wrap.style.bottom || '4%'; room.appendChild(f); say('Mimo mengendus ikannya...');
       setTimeout(function () { f.remove(); setMood(12); hunger = Math.min(100, hunger + 30); stat(); addLove(2); fx('😋', 2); meow(); room.classList.add('happy'); setTimeout(function () { room.classList.remove('happy'); }, 1500); say('Nyam nyam! Mimo kenyang.'); }, 850);
     }
     function toggleSleep() { var on = !has('sleep'); emit('sleep', on); setSleep(on); if (on) { stopPlay(); fx('💤', 3); say('Zzz... Mimo tertidur.'); } else { say('Mimo bangun dan menguap.'); meow(2); } }
@@ -6292,7 +6426,7 @@ async function pickGroqModel() {
       setSleep(false); room.classList.add('play'); bPlay.setAttribute('aria-pressed', 'true'); say('Gerakkan kursor atau ketuk langit, Mimo akan mengejar titik merah!');
     }
     function ball() {
-      if (ballOn) return; emit('ball'); setSleep(false); stopPlay(); ballOn = true;
+      if (ballOn) return; emit('ball'); toGround(); setSleep(false); stopPlay(); ballOn = true;
       var b = document.createElement('span'); b.className = 'cat-ball'; b.textContent = '🧶'; b.style.left = (10 + Math.random() * 78) + '%'; room.appendChild(b); say('Bola benang! Mimo mengejarnya...');
       var n = 0;
       (function chase() {
@@ -6339,9 +6473,9 @@ async function pickGroqModel() {
         var dx = e.clientX - drag.x, dy = e.clientY - drag.y;
         if (!drag.moved && Math.hypot(dx, dy) > 6) { drag.moved = true; setSleep(false); room.classList.add('held'); wrap.style.transition = 'none'; purrStop(); meow(1); say('Eh! Mimo diangkat!'); }
         if (drag.moved) {
-          var b = room.getBoundingClientRect();
-          wrap.style.left = Math.max(5, Math.min(92, (e.clientX - b.left) / b.width * 100)) + '%';
-          wrap.style.bottom = Math.max(drag.b0, Math.min(drag.b0 + 110, drag.b0 - dy)) + 'px';
+          var b = room.getBoundingClientRect(), chh = wrap.getBoundingClientRect().height || 40;
+          wrap.style.left = Math.max(3, Math.min(97, (e.clientX - b.left) / b.width * 100)) + '%';
+          wrap.style.bottom = Math.max(0, Math.min(b.height - chh, b.bottom - e.clientY - chh * .35)) + 'px';
         }
         return;
       }
@@ -6350,18 +6484,21 @@ async function pickGroqModel() {
     function endDrag() {
       if (!drag) return; var d = drag; drag = null;
       if (!d.moved) { pet(); return; }
-      room.classList.remove('held'); wrap.style.transition = 'bottom .5s cubic-bezier(.3,1.5,.5,1)'; wrap.style.bottom = ''; emit('walk', Math.round(curPct()));
-      setTimeout(function () { wrap.style.transition = ''; fx('💫', 2); say('Mimo mendarat dengan empat kaki!'); }, 520);
+      room.classList.remove('held');
+      var hb = room.getBoundingClientRect(), ch = wrap.getBoundingClientRect(), cx = ch.left + ch.width / 2, feet = ch.bottom;
+      var L = surfaces(), c = L.filter(function (s) { return cx >= s.x0 - 6 && cx <= s.x1 + 6 && s.y >= feet - 10; }).sort(function (a, b) { return a.y - b.y; });
+      var t = c[0] || L[L.length - 1]; placeOn(t.name, (cx - hb.left) / hb.width * 100); emit('place', t.name + ':' + Math.round(curPct()));
+      setTimeout(function () { fx('💫', 2); say(landMsg(t.name)); }, 580);
     }
     room.addEventListener('pointerup', endDrag); room.addEventListener('pointercancel', endDrag);
     wrap.addEventListener('keydown', function (e) { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); pet(); } });
     $('catPet').onclick = pet; $('catFeed').onclick = feed; bPlay.onclick = togglePlay; bSleep.onclick = toggleSleep; $('catBall').onclick = ball; $('catTrick').onclick = trick; $('catAcc').onclick = gaya;
 
     // ---- hidup sendiri: jalan-jalan, menyapa, bereaksi pada waktu dan hujan ----
-    var CHAT = ['Meong~', 'Mimo mengamati burung di langit.', 'Rumahnya hangat ya.', 'Mimo mau main!', 'Panel suryanya bekerja bagus.'];
+    var CHAT = ['Meong~', 'Mimo mengamati burung di langit.', 'Rumahnya hangat ya.', 'Mimo mau main!', 'Panel suryanya bekerja bagus.', 'Coba seret Mimo ke atap, pohon, atau kursi!'];
     function wander() {
       if (!has('sleep') && !has('play') && !drag && !ballOn && Date.now() - (window.mimoRemoteTs || 0) > 12000) {
-        var tgt = raining ? HOME : (Math.random() < .75 ? 8 + Math.random() * 76 : null); if (tgt !== null) { walkTo(tgt); emit('walk', Math.round(tgt)); }
+        var rg = perchRange(), tgt = raining ? HOME : (Math.random() < .75 ? (rg ? rg.lo + Math.random() * (rg.hi - rg.lo) : 8 + Math.random() * 76) : null); if (tgt !== null) { walkTo(tgt); emit('walk', Math.round(tgt)); }
         if (Math.random() < .3) { var ci = Math.floor(Math.random() * CHAT.length); say(CHAT[ci]); if (ci === 0) meow(Math.random() < .5 ? 0 : 2); }
       }
       setTimeout(wander, 6000 + Math.random() * 6000);
@@ -6370,28 +6507,29 @@ async function pickGroqModel() {
       var p = sec.classList.contains('phase-night') ? 'night' : (sec.classList.contains('phase-dusk') ? 'dusk' : 'day');
       if (p !== phase) {
         var first = !phase; phase = p;
-        if (p === 'night') { if (first) { wrap.style.left = HOME + '%'; setSleep(true); } else { var dd = Math.abs(curPct() - HOME); walkTo(HOME); say('Sudah malam. Mimo pulang ke rumahnya.'); setTimeout(function () { setSleep(true); fx('💤', 3); }, dd * 70 + 600); } } else { setSleep(false); if (!first) { say(p === 'day' ? 'Pagi! Mimo sudah bangun.' : 'Senja yang indah...'); if (p === 'day') meow(2); } }
+        if (p === 'night') { if (first) { perch = null; wrap.style.bottom = ''; wrap.style.left = HOME + '%'; setSleep(true); } else { var dg = toGround(), dd = Math.abs(curPct() - HOME); walkTo(HOME); say('Sudah malam. Mimo pulang ke rumahnya.'); setTimeout(function () { setSleep(true); fx('💤', 3); }, dd * 70 + 600 + dg); } } else { setSleep(false); if (!first) { say(p === 'day' ? 'Pagi! Mimo sudah bangun.' : 'Senja yang indah...'); if (p === 'day') meow(2); } }
       }
       var c = ($('wxCond') || {}).textContent || '', r = /hujan|gerimis|badai|petir/i.test(c);
-      if (r !== raining) { raining = r; if (!has('sleep')) { if (r) { walkTo(HOME); say('Hujan! Mimo berteduh di rumahnya.'); } else say('Hujannya reda. Mimo senang.'); } }
+      if (r !== raining) { raining = r; if (!has('sleep')) { if (r) { toGround(); walkTo(HOME); say('Hujan! Mimo berteduh di rumahnya.'); } else say('Hujannya reda. Mimo senang.'); } }
     }
     showLove(); stat(); sync();
+    try { var sv = JSON.parse(localStorage.getItem('galtech_cat_perch') || 'null'); if (sv && sv.name && sv.name !== 'ground' && !has('sleep')) setTimeout(function () { placeOn(sv.name, sv.left); }, 1200); } catch (e) {}
     window.mimo = {
-      get: function () { return { love: love, acc: acc, hunger: Math.round(hunger), mood: Math.round(mood), left: Math.round(curPct()) }; },
+      get: function () { return { love: love, acc: acc, hunger: Math.round(hunger), mood: Math.round(mood), left: Math.round(curPct()), perch: perch ? perch.name : 'ground' }; },
       apply: function (s) {
         remote = true;
         try {
           if (isFinite(s.love)) { love = +s.love; showLove(); }
           if (isFinite(s.acc)) { acc = ((+s.acc % ACCS.length) + ACCS.length) % ACCS.length; applyAcc(); try { localStorage.setItem('galtech_cat_acc', acc); } catch (e) {} }
           if (isFinite(s.hunger)) hunger = +s.hunger; if (isFinite(s.mood)) mood = +s.mood; stat();
-          if (isFinite(s.left) && !has('sleep')) walkTo(+s.left);
+          if (s.perch && s.perch !== 'ground' && !has('sleep')) placeOn(s.perch, +s.left); else { if (perch) toGround(); if (isFinite(s.left) && !has('sleep')) walkTo(+s.left); }
         } finally { remote = false; }
       },
       replay: function (t, x) {
         remote = true; window.mimoRemoteTs = Date.now();
         try {
           if (t === 'pet') pet(); else if (t === 'feed') feed(); else if (t === 'trick') trick(); else if (t === 'ball') ball();
-          else if (t === 'walk' && !has('sleep') && isFinite(x)) walkTo(+x); else if (t === 'sleep') setSleep(!!x);
+          else if (t === 'walk' && !has('sleep') && isFinite(x)) walkTo(+x); else if (t === 'sleep') setSleep(!!x); else if (t === 'place') { var q = String(x).split(':'); placeOn(q[0], +q[1]); }
           else if (t === 'acc') { acc = (+x || 0) % ACCS.length; applyAcc(); fx('✨', 2); say('Gaya baru: ' + ACCN[acc] + '!'); }
         } finally { remote = false; }
       }
@@ -6607,7 +6745,7 @@ async function pickGroqModel() {
   (function () {
     var KEY = 'galtech_ui', side = document.querySelector('.sidebar'), notify = document.getElementById('notifyBtn');
     if (!side || !notify || document.getElementById('setModal')) return;
-    var UI = { calm: false, fx: true, mimo: true, mimoSound: true, fs: 100, sync: true };
+    var UI = { calm: false, fx: true, mimo: true, mimoSound: true, fs: 100, sync: true, cons: true };
     try { Object.assign(UI, JSON.parse(localStorage.getItem(KEY) || '{}')); } catch (e) {}
     function save() { try { localStorage.setItem(KEY, JSON.stringify(UI)); } catch (e) {} if (window.galtechSync) window.galtechSync(); }
     function apply() {
@@ -6624,6 +6762,8 @@ async function pickGroqModel() {
     m.innerHTML = '<div class="set-box" role="dialog" aria-modal="true" aria-labelledby="setTitle"><div class="set-head"><div><h2 id="setTitle">Pengaturan</h2><p id="setSyncLbl">Tersimpan di perangkat ini dan dibagikan ke perangkat lain.</p></div><button type="button" class="menu-close" id="setClose" aria-label="Tutup pengaturan">&times;</button></div><div class="set-body">' +
       '<section class="set-sec"><h3>Sinkronisasi</h3>' + sw('sync', 'Bagikan ke semua perangkat', 'Lokasi cuaca, satuan, tema, bahasa, suara, ukuran teks, dan Mimo (aksi, ❤, gaya) ikut berubah di semua perangkat secara langsung dan tersimpan.') + '</section>' +
       '<section class="set-sec"><h3>Cuaca &amp; lokasi</h3><div id="setWx"></div>' + sw('autosun', 'Otomatis senja', 'Lampu menyala otomatis mengikuti matahari terbenam.') +
+      sw('cons', 'Akurasi tinggi (konsensus 3 model)', 'Kondisi saat ini dari median ECMWF, GFS, dan ICON. Mengurangi "hujan palsu" saat cuaca sebenarnya panas dan kering.') +
+      '<div class="set-row" style="flex-direction:column;align-items:stretch"><div><b>Sumber Google Weather</b><small>Kondisi saat ini diambil dari Google agar lebih akurat. Perlu kunci API Google Maps Platform dengan Weather API aktif. Kunci hanya disimpan di perangkat ini dan tidak ikut dibagikan.</small></div><div class="wx-set-row" style="margin-top:8px;flex-wrap:nowrap"><input id="setGKey" type="password" placeholder="Tempel kunci API Google" autocomplete="off" spellcheck="false" style="min-width:0"><button type="button" class="set-btn" id="setGSave">Simpan &amp; uji</button><button type="button" class="set-btn danger" id="setGDel">Hapus</button></div><small id="setGStat" style="margin-top:6px"></small></div>' +
       '<div class="set-row"><div><b>Perbarui data cuaca</b><small>Ambil data terbaru dari Open-Meteo sekarang.</small></div><button type="button" class="set-btn" id="setRefresh">Segarkan</button></div></section>' +
       '<section class="set-sec"><h3>Tampilan</h3><div class="set-row"><div><b>Tema</b><small id="setThemeLbl">Gelap</small></div><button type="button" class="set-btn" id="setTheme">Ganti tema</button></div>' +
       '<div class="set-row"><div><b>Ukuran teks</b><small>Memperbesar seluruh halaman.</small></div><div class="set-seg" id="setFs"><button type="button" data-v="92">Kecil</button><button type="button" data-v="100">Normal</button><button type="button" data-v="110">Besar</button></div></div>' +
@@ -6665,15 +6805,26 @@ async function pickGroqModel() {
       var b = e.target.closest('.set-sw'); if (b) {
         var k = b.dataset.k;
         if (k === 'autosun') toggleAutoSun(); else if (k === 'sfx') toggleSFX(); else if (k === 'notify') toggleNotify();
-        else { UI[k] = !UI[k]; save(); apply(); }
+        else { UI[k] = !UI[k]; save(); apply(); if (k === 'cons' && typeof loadWeather === 'function') loadWeather(true); }
         setTimeout(refresh, 80); setTimeout(refresh, 600); return;
       }
       var f = e.target.closest('#setFs button'); if (f) { UI.fs = +f.dataset.v; save(); apply(); refresh(); }
     });
+
+    var gS = document.getElementById('setGStat');
+    function gStat(t) { gS.textContent = t || (localStorage.getItem('galtech_gweather_key') ? 'Kunci tersimpan di perangkat ini. Cuaca memakai Google Weather.' : 'Belum ada kunci: memakai Open-Meteo.'); }
+    gStat();
+    document.getElementById('setGSave').onclick = function () {
+      var v = document.getElementById('setGKey').value.trim(); if (!v) { gStat('Tempel kunci API dulu.'); return; }
+      try { localStorage.setItem('galtech_gweather_key', v); } catch (e) {} document.getElementById('setGKey').value = ''; gStat('Menguji koneksi ke Google...');
+      if (typeof loadWeather === 'function') loadWeather(true);
+      setTimeout(function () { var d = typeof wxData !== 'undefined' && wxData && wxData.d; gStat(d && d._src === 'google' ? 'Berhasil: cuaca sekarang dari Google Weather.' : 'Gagal: ' + ((d && d._gerr) || 'belum ada jawaban, coba Segarkan') + '. Sementara memakai Open-Meteo.'); }, 3500);
+    };
+    document.getElementById('setGDel').onclick = function () { try { localStorage.removeItem('galtech_gweather_key'); } catch (e) {} gStat(); if (typeof loadWeather === 'function') loadWeather(true); };
     document.getElementById('setRefresh').onclick = function () { if (typeof loadWeather === 'function') loadWeather(true); if (typeof showToast === 'function') showToast('Memperbarui data cuaca...', 'ok'); };
     document.getElementById('setTheme').onclick = function () { toggleTheme(); setTimeout(refresh, 80); };
     document.getElementById('setLove').onclick = function () { try { localStorage.setItem('galtech_cat_love', 0); } catch (e) {} var l = document.getElementById('catLove'); if (l) l.textContent = '❤ 0'; if (typeof showToast === 'function') showToast('Hitungan ❤ Mimo direset (muat ulang halaman)', 'ok'); };
-    document.getElementById('setReset').onclick = function () { UI = { calm: false, fx: true, mimo: true, mimoSound: true, fs: 100, sync: UI.sync }; save(); apply(); refresh(); if (typeof showToast === 'function') showToast('Tampilan dikembalikan ke bawaan', 'ok'); };
+    document.getElementById('setReset').onclick = function () { UI = { calm: false, fx: true, mimo: true, mimoSound: true, fs: 100, sync: UI.sync, cons: true }; save(); apply(); refresh(); if (typeof showToast === 'function') showToast('Tampilan dikembalikan ke bawaan', 'ok'); };
   })();
   </script>
   <script>
@@ -6696,7 +6847,7 @@ async function pickGroqModel() {
       var u = ui();
       return {
         wx: { name: wxCfg.name, admin: wxCfg.admin, country: wxCfg.country, lat: wxCfg.lat, lon: wxCfg.lon, unit: wxCfg.unit, wind: wxCfg.wind, interval: wxCfg.interval },
-        ui: { calm: !!u.calm, fx: u.fx !== false, mimo: u.mimo !== false, mimoSound: u.mimoSound !== false, fs: u.fs || 100 },
+        ui: { calm: !!u.calm, fx: u.fx !== false, mimo: u.mimo !== false, mimoSound: u.mimoSound !== false, fs: u.fs || 100, cons: u.cons !== false },
         app: { theme: currentTheme, lang: currentLang, tts: !!ttsEnabled, sfx: !!sfxEnabled, autosun: !!autoSun }
       };
     }
@@ -6740,7 +6891,7 @@ async function pickGroqModel() {
         if (typeof a.tts === 'boolean' && a.tts !== ttsEnabled) toggleTTS();
         if (typeof a.sfx === 'boolean' && a.sfx !== sfxEnabled) toggleSFX();
         if (typeof a.autosun === 'boolean' && a.autosun !== autoSun) toggleAutoSun();
-        var u = ui(), n = d.ui || {}; ['calm', 'fx', 'mimo', 'mimoSound'].forEach(function (k) { if (typeof n[k] === 'boolean') u[k] = n[k]; });
+        var u = ui(), n = d.ui || {}; ['calm', 'fx', 'mimo', 'mimoSound', 'cons'].forEach(function (k) { if (typeof n[k] === 'boolean') u[k] = n[k]; });
         if (n.fs === 92 || n.fs === 100 || n.fs === 110) u.fs = n.fs;
         ls('galtech_ui', JSON.stringify(u)); ls('galtech_sync_id', d.id);
         if (window.galtechApplyUI) window.galtechApplyUI();
