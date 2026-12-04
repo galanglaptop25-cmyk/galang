@@ -1,6 +1,43 @@
 <!DOCTYPE html>
 <html lang="id" data-theme="dark">
 <head>
+  <!--
+    GALTECH Smart Energy & IoT Dashboard  -  v2.0
+    ------------------------------------------------------------------
+    Satu file HTML tanpa proses build. Tailwind (CDN) + JavaScript murni.
+
+    ARSITEKTUR
+      CSS         : token warna (:root, [data-theme]), komponen, lalu lapisan penyempurnaan
+                    yang ditambahkan berurutan (Liquid Glass di paling akhir, jadi menang).
+      Skrip utama : MQTT, telemetri, lampu, suara/timer, riwayat, AI, cuaca (Open-Meteo),
+                    pemandangan SVG matahari-bulan-rumah.
+      Skrip tambahan (di akhir <body>, masing-masing satu IIFE mandiri):
+                    Mimo (kucing), Pengaturan, Sinkronisasi, Hiasan rumah/halaman,
+                    Saran harian, Intro & Tur, Status sistem & Keamanan, Polesan interaksi.
+
+    TOPIK MQTT
+      galtech/telemetry       data tegangan dari ESP32
+      galtech/relay/status    status 8 lampu
+      galtech/ping            pengukuran latensi
+      galtech/presence/*      perangkat yang sedang membuka dashboard
+      galtech/settings        (retained) lokasi cuaca, satuan, tema, bahasa, suara
+      galtech/mimo/state      (retained) kasih sayang, gaya, lapar, posisi Mimo
+      galtech/mimo/event      aksi Mimo real-time (tidak disimpan)
+
+    PENYIMPANAN LOKAL (localStorage)
+      Disinkronkan lewat MQTT : galtech_ui, galtech_wx_cfg, galtech_theme_v3, galtech_lang, galtech_tts
+      Hanya di perangkat ini  : galtech_pin (hash), galtech_*_key (kunci API), galtech_events,
+                                galtech_schedules, galtech_calib, galtech_notify, galtech_cat_*,
+                                galtech_tour_done, galtech_menu_seen
+      Kunci API dan PIN TIDAK PERNAH dikirim ke broker.
+
+    PENGUJIAN TANPA PERANGKAT
+      Menu > Tentang proyek > "Mode presentasi" menyalakan data simulasi.
+
+    CATATAN KEAMANAN
+      Kredensial broker tertanam di halaman (dibatasi oleh ACL broker). PIN kontrol hanya
+      pencegah iseng di sisi klien; keamanan penuh membutuhkan server autentikasi.
+  -->
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0" />
   <title>GALTECH IoT // SCADA TELEMETRY HUD v4.7</title>
@@ -1247,7 +1284,6 @@
 
     /* ================= RUMAH DI PEMANDANGAN + PERCANTIK CUACA & MATAHARI ================= */
     #skyHero .cat-wrap { width: clamp(54px, 8vw, 90px); bottom: 3%; }
-      --hw: #f4e4cf; --hr: #b4533a; --hwin: #a9d8f7; --hdoor: #7a4b2d; --hglow: transparent; filter: drop-shadow(0 8px 10px rgba(0,0,0,.3)); }
     #skyHero .cat-tools { position: relative; right: auto; bottom: auto; justify-content: center; max-width: none; padding: 12px 0 16px; }
 
     #sec-sky .wx-temp { font-size: clamp(3.2rem, 8vw, 5rem); font-weight: 800; letter-spacing: -0.045em; line-height: 1; }
@@ -1660,6 +1696,12 @@
       .lg-bg { display: none; }
     }
     @media (prefers-reduced-motion: reduce) { .lg-bg i { animation: none; } }
+
+    /* ================= AURORA LATAR KACA MENGIKUTI WAKTU ================= */
+    body[data-phase] .lg-bg i { transition: background-color 4s ease, opacity 4s ease; }
+    body[data-phase="day"] .lg-bg i:nth-child(1) { background: #38bdf8; } body[data-phase="day"] .lg-bg i:nth-child(2) { background: #818cf8; } body[data-phase="day"] .lg-bg i:nth-child(3) { background: #fbbf24; opacity: .3; } body[data-phase="day"] .lg-bg i:nth-child(4) { background: #34d399; }
+    body[data-phase="dusk"] .lg-bg i:nth-child(1) { background: #fb923c; } body[data-phase="dusk"] .lg-bg i:nth-child(2) { background: #ec4899; } body[data-phase="dusk"] .lg-bg i:nth-child(3) { background: #8b5cf6; opacity: .45; } body[data-phase="dusk"] .lg-bg i:nth-child(4) { background: #38bdf8; }
+    body[data-phase="night"] .lg-bg i:nth-child(1) { background: #1d4ed8; } body[data-phase="night"] .lg-bg i:nth-child(2) { background: #6d28d9; } body[data-phase="night"] .lg-bg i:nth-child(3) { background: #0ea5e9; opacity: .25; } body[data-phase="night"] .lg-bg i:nth-child(4) { background: #312e81; opacity: .5; }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -6529,41 +6571,82 @@ async function pickGroqModel() {
     function setMood(d) { mood = Math.max(0, Math.min(100, mood + d)); stat(); }
     function sfxOk() { return (typeof sfxEnabled === 'undefined' || sfxEnabled) && !window.mimoMuted; }
     function ac() { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') ctx.resume(); return ctx; }
-    // Meong: gelombang gigi gergaji + dua filter formant, nada naik lalu turun, dengan getar halus
+    // ---- Suara kucing: meong bernada naik-turun dengan formant "mi-aow" dan gema ruangan, dengkur berdenyut lembut ----
+    var revBuf = null;
+    function reverbOut(c) {
+      if (!revBuf) { var len = Math.floor(c.sampleRate * .45); revBuf = c.createBuffer(1, len, c.sampleRate); var d = revBuf.getChannelData(0); for (var i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 2.6); }
+      var cv = c.createConvolver(); cv.buffer = revBuf; return cv;
+    }
+    function noiseBuf(c, sec) { var b = c.createBuffer(1, Math.floor(c.sampleRate * sec), c.sampleRate), d = b.getChannelData(0); for (var i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; return b; }
     function meow(kind) {
       room.classList.add('talk'); setTimeout(function () { room.classList.remove('talk'); }, 800);
       if (!sfxOk()) return;
       try {
-        var c = ac(), t = c.currentTime, dur = kind === 1 ? .38 : kind === 2 ? 1.05 : .7, base = 440 + Math.random() * 140;
-        var o = c.createOscillator(), lfo = c.createOscillator(), lg = c.createGain(), g = c.createGain(), f1 = c.createBiquadFilter(), f2 = c.createBiquadFilter();
-        o.type = 'sawtooth';
-        o.frequency.setValueAtTime(base * .85, t); o.frequency.linearRampToValueAtTime(base * 1.4, t + dur * .32); o.frequency.exponentialRampToValueAtTime(base * .65, t + dur);
-        lfo.frequency.value = 6; lg.gain.value = 9; lfo.connect(lg); lg.connect(o.frequency);
-        f1.type = 'bandpass'; f1.Q.value = 5; f1.frequency.setValueAtTime(750, t); f1.frequency.linearRampToValueAtTime(1500, t + dur * .35); f1.frequency.linearRampToValueAtTime(850, t + dur);
-        f2.type = 'bandpass'; f2.Q.value = 7; f2.frequency.value = 2600;
-        g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(.3, t + .07); g.gain.setValueAtTime(.3, t + dur * .6); g.gain.exponentialRampToValueAtTime(.0001, t + dur);
-        o.connect(f1); o.connect(f2); f1.connect(g); f2.connect(g); g.connect(c.destination);
-        o.start(t); lfo.start(t); o.stop(t + dur + .05); lfo.stop(t + dur + .05);
+        var c = ac(), t = c.currentTime, v = .93 + Math.random() * .14;
+        var P = kind === 1 ? { d: .4, f0: 620, pk: 1000, en: 600 } : kind === 2 ? { d: 1.2, f0: 440, pk: 760, en: 360 } : { d: .8, f0: 500, pk: 860, en: 450 };
+        var d = P.d, f0 = P.f0 * v, pk = P.pk * v, en = P.en * v;
+        // Sumber suara: dua gelombang gigi gergaji yang sedikit tidak sama (lebih hangat), dengan getar nada halus
+        var src = c.createGain(), lfo = c.createOscillator(), lg = c.createGain();
+        lfo.frequency.value = 5.6; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(pk * .014, t + d * .35); lfo.connect(lg);
+        [1, 1.007].forEach(function (m) {
+          var o = c.createOscillator(), p = o.frequency; o.type = 'sawtooth';
+          p.setValueAtTime(f0 * m, t); p.linearRampToValueAtTime(f0 * 1.06 * m, t + .06); p.exponentialRampToValueAtTime(pk * m, t + d * .3);
+          p.exponentialRampToValueAtTime(pk * .93 * m, t + d * .55); p.exponentialRampToValueAtTime(en * m, t + d);
+          lg.connect(p); o.connect(src); o.start(t); o.stop(t + d + .15);
+        });
+        lfo.start(t); lfo.stop(t + d + .15);
+        var lo = c.createBiquadFilter(); lo.type = 'lowpass'; lo.frequency.value = 5200; src.connect(lo);
+        // Hembusan napas
+        var nz = c.createBufferSource(), ng = c.createGain(); nz.buffer = noiseBuf(c, d + .2);
+        ng.gain.setValueAtTime(.0001, t); ng.gain.exponentialRampToValueAtTime(.09, t + .05); ng.gain.exponentialRampToValueAtTime(.025, t + d * .6); ng.gain.exponentialRampToValueAtTime(.0001, t + d);
+        nz.connect(ng); ng.connect(lo); nz.start(t); nz.stop(t + d + .2);
+        // Selubung volume: lembut di awal ("m"), puncak di tengah, lalu mereda
+        var sum = c.createGain(); sum.gain.setValueAtTime(.0001, t);
+        sum.gain.exponentialRampToValueAtTime(.2, t + .05); sum.gain.exponentialRampToValueAtTime(.34, t + d * .3); sum.gain.exponentialRampToValueAtTime(.24, t + d * .75); sum.gain.exponentialRampToValueAtTime(.0001, t + d + .05);
+        // Tiga formant: bentuk mulut "m" lalu "e" lalu "ow"
+        function formant(q, g, pts) {
+          var f = c.createBiquadFilter(), o = c.createGain(); f.type = 'bandpass'; f.Q.value = q; o.gain.value = g;
+          f.frequency.setValueAtTime(pts[0], t); f.frequency.linearRampToValueAtTime(pts[1], t + .09); f.frequency.linearRampToValueAtTime(pts[2], t + d * .35);
+          f.frequency.linearRampToValueAtTime(pts[3], t + d * .75); f.frequency.linearRampToValueAtTime(pts[4], t + d); lo.connect(f); f.connect(o); o.connect(sum);
+        }
+        formant(5, 1.0, [330, 520, 760, 520, 380]);
+        formant(7, .62, [1100, 1700, 2250, 1150, 900]);
+        formant(9, .22, [2800, 2900, 3100, 2900, 2700]);
+        // Gema ruangan tipis dan pembatas agar tidak pecah
+        var comp = c.createDynamicsCompressor(), dry = c.createGain(), wet = c.createGain(), rv = reverbOut(c);
+        comp.threshold.value = -18; comp.ratio.value = 4; dry.gain.value = .85; wet.gain.value = .22;
+        sum.connect(dry); dry.connect(comp); sum.connect(rv); rv.connect(wet); wet.connect(comp); comp.connect(c.destination);
       } catch (e) {}
     }
-    // Dengkur: derau frekuensi rendah yang diputus-putus sekitar 25 kali per detik
-    var purrN = null;
+    // Dengkur: denyut ±26 kali per detik dari letupan teredam yang bernapas pelan (inhale-exhale), diputar berulang tanpa putus
+    var purrN = null, purrBuf = null;
+    function makePurr(c) {
+      var sr = c.sampleRate, len = Math.floor(sr * 2), buf = c.createBuffer(1, len, sr), d = buf.getChannelData(0), seed = 7, i, k;
+      function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+      var N = 52, L = Math.floor(sr * .05);
+      for (k = 0; k < N; k++) {
+        var st = Math.floor(k * len / N), amp = .72 + rnd() * .28;
+        for (i = 0; i < L; i++) { var tt = i / sr; d[(st + i) % len] += amp * (Math.sin(6.2832 * 135 * tt) * Math.exp(-tt * 95) + .55 * Math.sin(6.2832 * 290 * tt) * Math.exp(-tt * 150) + .35 * (rnd() * 2 - 1) * Math.exp(-tt * 210)); }
+      }
+      var mx = 0; for (i = 0; i < len; i++) { d[i] *= .5 + .5 * Math.pow(.5 + .5 * Math.sin(6.2832 * i / len - 1.57), 1.2); mx = Math.max(mx, Math.abs(d[i])); }
+      for (i = 0; i < len; i++) d[i] /= mx; return buf;
+    }
     function purrStart() {
       if (!sfxOk() || purrN) return;
       try {
-        var c = ac(), n = c.createBufferSource(), buf = c.createBuffer(1, c.sampleRate * 2, c.sampleRate), d = buf.getChannelData(0), i;
-        for (i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1;
-        n.buffer = buf; n.loop = true;
-        var bp = c.createBiquadFilter(); bp.type = 'bandpass'; bp.frequency.value = 190; bp.Q.value = .8;
-        var am = c.createGain(); am.gain.value = .5; var lfo = c.createOscillator(); lfo.frequency.value = 25; var lg = c.createGain(); lg.gain.value = .5; lfo.connect(lg); lg.connect(am.gain);
-        var out = c.createGain(); out.gain.setValueAtTime(0, c.currentTime); out.gain.linearRampToValueAtTime(3, c.currentTime + .4);
-        n.connect(bp); bp.connect(am); am.connect(out); out.connect(c.destination); n.start(); lfo.start(); purrN = { n: n, lfo: lfo, out: out };
+        var c = ac(); purrBuf = purrBuf || makePurr(c);
+        var s = c.createBufferSource(); s.buffer = purrBuf; s.loop = true; s.playbackRate.value = .98 + Math.random() * .05;
+        var lp = c.createBiquadFilter(); lp.type = 'lowpass'; lp.frequency.value = 1100; lp.Q.value = .6;
+        var hp = c.createBiquadFilter(); hp.type = 'highpass'; hp.frequency.value = 70;
+        var sh = c.createBiquadFilter(); sh.type = 'peaking'; sh.frequency.value = 220; sh.gain.value = 5; sh.Q.value = .9;
+        var out = c.createGain(); out.gain.setValueAtTime(0, c.currentTime); out.gain.linearRampToValueAtTime(.55, c.currentTime + .6);
+        s.connect(hp); hp.connect(lp); lp.connect(sh); sh.connect(out); out.connect(c.destination); s.start(); purrN = { n: s, out: out };
       } catch (e) {}
     }
     function purrStop() {
       if (!purrN) return; var p = purrN; purrN = null;
-      try { p.out.gain.cancelScheduledValues(ctx.currentTime); p.out.gain.setTargetAtTime(0, ctx.currentTime, .15); } catch (e) {}
-      setTimeout(function () { try { p.n.stop(); p.lfo.stop(); } catch (e) {} }, 800);
+      try { p.out.gain.cancelScheduledValues(ctx.currentTime); p.out.gain.setTargetAtTime(0, ctx.currentTime, .22); } catch (e) {}
+      setTimeout(function () { try { p.n.stop(); } catch (e) {} }, 1100);
     }
     var tPurrSnd, MEOWS = ['Meong~', 'Miaaw!', 'Nyaa~', 'Meooong!'];
     function fx(emoji, n) {
@@ -6731,6 +6814,7 @@ async function pickGroqModel() {
     showLove(); stat(); sync();
     try { var sv = JSON.parse(localStorage.getItem('galtech_cat_perch') || 'null'); if (sv && sv.name && sv.name !== 'ground' && !has('sleep')) setTimeout(function () { placeOn(sv.name, sv.left); }, 1200); } catch (e) {}
     window.mimo = {
+      react: function (m, k) { if (has('sleep')) return; say(m); fx('💭', 1); if (k !== undefined) meow(k); },
       get: function () { return { love: love, acc: acc, hunger: Math.round(hunger), mood: Math.round(mood), left: Math.round(curPct()), perch: perch ? perch.name : 'ground' }; },
       apply: function (s) {
         remote = true;
@@ -7475,6 +7559,41 @@ async function pickGroqModel() {
     if (document.querySelector('.lg-bg')) return;
     var b = document.createElement('div'); b.className = 'lg-bg'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><i></i><i></i>';
     document.body.insertBefore(b, document.body.firstChild);
+  })();
+  </script>
+  <script>
+  /* Mimo yang bereaksi pada data, dan warna latar kaca yang mengikuti waktu */
+  (function () {
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
+    function toast(t, k) { if (typeof showToast === 'function') showToast(t, k || 'ok'); }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+
+    // ----- Warna latar mengikuti fase hari -----
+    var sky = $('sec-sky');
+    function phase() { document.body.dataset.phase = !sky ? 'night' : sky.classList.contains('phase-night') ? 'night' : (sky.classList.contains('phase-dusk') ? 'dusk' : 'day'); }
+    if (sky) { new MutationObserver(phase).observe(sky, { attributes: true, attributeFilter: ['class'] }); } phase();
+
+    try { localStorage.removeItem('galtech_scenes'); } catch (e) {}
+
+    // ----- Mimo bereaksi pada kondisi baterai dan cuaca -----
+    var f = { low: false, crit: false, full: false, hot: false };
+    function watch() {
+      var m = window.mimo; if (!m || !m.react) return; var pe = $('heroPct'), p = pe ? parseInt(pe.textContent, 10) : NaN;
+      if (isFinite(p) && p > 0) {
+        if (p <= 10 && !f.crit) { f.crit = f.low = true; m.react('Baterai tinggal ' + p + '%! Mimo khawatir...', 2); }
+        else if (p <= 20 && !f.low) { f.low = true; m.react('Baterai tinggal ' + p + '%. Ayo hemat listrik!', 0); }
+        else if (p >= 95 && !f.full) { f.full = true; m.react('Baterai penuh! Mimo senang sekali!', 2); }
+        if (p > 25) f.low = f.crit = false; if (p < 90) f.full = false;
+      }
+      var d = typeof wxData !== 'undefined' && wxData && wxData.d;
+      if (d && d.current && d.current.apparent_temperature != null) {
+        var ap = d.current.apparent_temperature, ac = typeof wxCfg !== 'undefined' && wxCfg.unit === 'fahrenheit' ? (ap - 32) * 5 / 9 : ap;
+        if (ac >= 36 && !f.hot) { f.hot = true; m.react('Panas sekali (terasa ' + Math.round(ap) + '°). Mimo mencari tempat teduh...', 1); }
+        if (ac < 33) f.hot = false;
+      }
+    }
+    setTimeout(watch, 9000); setInterval(watch, 20000);
   })();
   </script>
 </body>
