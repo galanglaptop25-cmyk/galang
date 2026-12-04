@@ -1702,6 +1702,28 @@
     body[data-phase="day"] .lg-bg i:nth-child(1) { background: #38bdf8; } body[data-phase="day"] .lg-bg i:nth-child(2) { background: #818cf8; } body[data-phase="day"] .lg-bg i:nth-child(3) { background: #fbbf24; opacity: .3; } body[data-phase="day"] .lg-bg i:nth-child(4) { background: #34d399; }
     body[data-phase="dusk"] .lg-bg i:nth-child(1) { background: #fb923c; } body[data-phase="dusk"] .lg-bg i:nth-child(2) { background: #ec4899; } body[data-phase="dusk"] .lg-bg i:nth-child(3) { background: #8b5cf6; opacity: .45; } body[data-phase="dusk"] .lg-bg i:nth-child(4) { background: #38bdf8; }
     body[data-phase="night"] .lg-bg i:nth-child(1) { background: #1d4ed8; } body[data-phase="night"] .lg-bg i:nth-child(2) { background: #6d28d9; } body[data-phase="night"] .lg-bg i:nth-child(3) { background: #0ea5e9; opacity: .25; } body[data-phase="night"] .lg-bg i:nth-child(4) { background: #312e81; opacity: .5; }
+
+    /* ================= LATAR IoT: papan sirkuit, panel surya, baterai, ESP32, dan komponen elektronik ================= */
+    .iot-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; color: var(--c-cyan); }
+    .iot-bg svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+    html[data-theme="light"] .iot-bg { color: #0b6fa8; }
+    .iot-trace { opacity: .26; } .iot-trace path { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; } .iot-trace circle { fill: none; stroke: currentColor; stroke-width: 1.5; }
+    .iot-pulse circle { fill: currentColor; filter: drop-shadow(0 0 5px currentColor); }
+    .iot-parts { opacity: .34; } .iot-parts g { fill: none; stroke: currentColor; stroke-width: 2.2; stroke-linecap: round; stroke-linejoin: round; }
+    .iot-parts text { fill: currentColor; stroke: none; font: 700 15px ui-monospace, 'JetBrains Mono', monospace; letter-spacing: .06em; }
+    .iot-parts .f { fill: currentColor; stroke: none; }
+    .iot-cell { animation: iotCharge 2.8s ease-in-out infinite; } .iot-cell:nth-child(2) { animation-delay: .5s; } .iot-cell:nth-child(3) { animation-delay: 1s; } .iot-cell:nth-child(4) { animation-delay: 1.5s; }
+    .iot-sunr { transform-box: fill-box; transform-origin: center; animation: iotSpin 40s linear infinite; }
+    .iot-blink { animation: iotBlink 1.8s ease-in-out infinite; } .iot-blink2 { animation: iotBlink 2.6s ease-in-out infinite .6s; }
+    .iot-wifi path { animation: iotWifi 2.4s ease-in-out infinite; } .iot-wifi path:nth-child(2) { animation-delay: .3s; } .iot-wifi path:nth-child(3) { animation-delay: .6s; }
+    .iot-pv rect { animation: iotShimmer 5s ease-in-out infinite; }
+    @keyframes iotCharge { 0%, 18% { opacity: .08; } 34%, 100% { opacity: 1; } }
+    @keyframes iotSpin { to { transform: rotate(360deg); } }
+    @keyframes iotBlink { 0%, 100% { opacity: .15; } 50% { opacity: 1; } }
+    @keyframes iotWifi { 0%, 100% { opacity: .2; } 50% { opacity: 1; } }
+    @keyframes iotShimmer { 0%, 100% { opacity: .0; } 50% { opacity: .5; } }
+    @media (prefers-reduced-motion: reduce) { .iot-cell, .iot-sunr, .iot-blink, .iot-blink2, .iot-wifi path, .iot-pv rect { animation: none; } .iot-cell { opacity: .8; } }
+    body.scene-calm .iot-cell, body.scene-calm .iot-sunr, body.scene-calm .iot-blink, body.scene-calm .iot-blink2, body.scene-calm .iot-wifi path, body.scene-calm .iot-pv rect { animation: none; }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -7594,6 +7616,82 @@ async function pickGroqModel() {
       }
     }
     setTimeout(watch, 9000); setInterval(watch, 20000);
+  })();
+  </script>
+  <script>
+  /* Latar bertema IoT: jalur papan sirkuit dengan denyut data, plus gambar panel surya, baterai, ESP32, IC, resistor, kapasitor, LED, Wi-Fi */
+  (function () {
+    if (document.querySelector('.iot-bg')) return;
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var host = document.createElement('div'); host.className = 'iot-bg'; host.setAttribute('aria-hidden', 'true');
+    var lg = document.querySelector('.lg-bg'); if (lg) lg.after(host); else document.body.insertBefore(host, document.body.firstChild);
+    var mode = '';
+
+    function rng(seed) { return function () { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }; }
+    // ----- Komponen (digambar di sekitar titik 0,0) -----
+    var C = {
+      solar: function () {
+        var g = '<polygon points="-90,50 -60,-50 90,-50 60,50"/>', i, y, xl, xr;
+        for (i = 1; i < 4; i++) { y = -50 + i * 25; xl = -60 - 0.3 * (y + 50); xr = 90 - 0.3 * (y + 50); g += '<line x1="' + xl + '" y1="' + y + '" x2="' + xr + '" y2="' + y + '"/>'; }
+        for (i = 1; i < 6; i++) { g += '<line x1="' + (-60 + i * 25) + '" y1="-50" x2="' + (-90 + i * 25) + '" y2="50"/>'; }
+        var cells = ''; for (i = 0; i < 6; i++) cells += '<rect class="f" x="' + (-50 + i * 25) + '" y="-44" width="14" height="14" style="animation-delay:' + (i * .7) + 's"/>';
+        g += '<line x1="0" y1="50" x2="0" y2="92"/><line x1="-34" y1="92" x2="34" y2="92"/>';
+        var sun = '<g class="iot-sunr"><circle cx="-125" cy="-86" r="15"/>', a, k = ''; for (a = 0; a < 8; a++) { var r = a * Math.PI / 4; k += '<line x1="' + (-125 + Math.cos(r) * 24) + '" y1="' + (-86 + Math.sin(r) * 24) + '" x2="' + (-125 + Math.cos(r) * 36) + '" y2="' + (-86 + Math.sin(r) * 36) + '"/>'; }
+        return '<g>' + g + '</g><g class="iot-pv">' + cells + '</g>' + sun + k + '</g>';
+      },
+      battery: function () {
+        var cells = ''; for (var i = 0; i < 4; i++) cells += '<rect class="f iot-cell" x="' + (-60 + i * 31) + '" y="-24" width="25" height="48" rx="4"/>';
+        return '<g><rect x="-72" y="-36" width="144" height="72" rx="13"/><rect x="72" y="-14" width="13" height="28" rx="4"/></g><g>' + cells + '</g><g><path d="M-6 54 L8 42 L0 42 L6 30 M-6 54 L2 54"/></g>';
+      },
+      esp32: function () {
+        var g = '<rect x="-80" y="-42" width="150" height="84" rx="7"/><rect x="-62" y="-26" width="52" height="52" rx="4"/><path d="M82 -30 h20 v14 h-20 v14 h20 v14 h-20 v14 h20"/><path d="M70 -30 h12 M70 30 h12"/>', i;
+        for (i = 0; i < 9; i++) g += '<line x1="' + (-70 + i * 17) + '" y1="-42" x2="' + (-70 + i * 17) + '" y2="-54"/><line x1="' + (-70 + i * 17) + '" y1="42" x2="' + (-70 + i * 17) + '" y2="54"/>';
+        return '<g>' + g + '</g><text x="6" y="6">ESP32</text><circle class="f iot-blink" cx="-48" cy="-12" r="3.5"/>';
+      },
+      ic: function () {
+        var g = '<rect x="-46" y="-46" width="92" height="92" rx="9"/><circle cx="-30" cy="-30" r="4"/>', i;
+        for (i = 0; i < 6; i++) { var p = -34 + i * 14; g += '<line x1="' + p + '" y1="-46" x2="' + p + '" y2="-60"/><line x1="' + p + '" y1="46" x2="' + p + '" y2="60"/><line x1="-46" y1="' + p + '" x2="-60" y2="' + p + '"/><line x1="46" y1="' + p + '" x2="60" y2="' + p + '"/>'; }
+        return '<g>' + g + '</g><text x="-17" y="6">MCU</text>';
+      },
+      inverter: function () { return '<g><rect x="-60" y="-38" width="120" height="76" rx="9"/><path d="M-36 6 q9 -26 18 0 t18 0 t18 0"/><line x1="-60" y1="-14" x2="-72" y2="-14"/><line x1="-60" y1="14" x2="-72" y2="14"/><line x1="60" y1="0" x2="74" y2="0"/></g><text x="-26" y="-18">DC/AC</text>'; },
+      resistor: function () { return '<g><path d="M-70 0 H-40 L-32 -14 L-16 14 L0 -14 L16 14 L32 -14 L40 0 H70"/></g>'; },
+      capacitor: function () { return '<g><line x1="-50" y1="0" x2="-8" y2="0"/><line x1="-8" y1="-22" x2="-8" y2="22"/><line x1="8" y1="-22" x2="8" y2="22"/><line x1="8" y1="0" x2="50" y2="0"/></g>'; },
+      led: function () { return '<g><line x1="-50" y1="0" x2="-14" y2="0"/><polygon points="-14,-18 -14,18 18,0"/><line x1="18" y1="-18" x2="18" y2="18"/><line x1="18" y1="0" x2="52" y2="0"/><path d="M-2 -26 l14 -16 m-6 0 h6 v6 M14 -22 l14 -16 m-6 0 h6 v6"/></g><circle class="f iot-blink2" cx="2" cy="0" r="5"/>'; },
+      wifi: function () { return '<g class="iot-wifi"><path d="M-44 -10 a62 62 0 0 1 88 0"/><path d="M-30 6 a42 42 0 0 1 60 0"/><path d="M-16 22 a22 22 0 0 1 32 0"/></g><circle class="f" cx="0" cy="36" r="4"/>'; },
+      bolt: function () { return '<g><polygon points="6,-40 -22,6 -2,6 -8,40 24,-8 4,-8"/></g>'; }
+    };
+    var LAND = [['solar', .83, .15, 1.15], ['battery', .09, .36, 1.1], ['esp32', .15, .85, 1.1], ['ic', .9, .66, .95], ['inverter', .55, .9, .85], ['resistor', .42, .1, .8], ['capacitor', .3, .6, .75], ['led', .72, .42, .75], ['wifi', .6, .52, .7], ['bolt', .22, .13, .7], ['resistor', .94, .9, .6], ['capacitor', .08, .62, .65]];
+    var PORT = [['solar', .7, .09, 1.0], ['battery', .24, .3, .95], ['esp32', .3, .9, 1.0], ['ic', .8, .6, .85], ['inverter', .62, .96, .7], ['wifi', .2, .08, .65], ['led', .78, .34, .7], ['capacitor', .18, .62, .7], ['resistor', .6, .5, .7], ['bolt', .82, .78, .65]];
+
+    function build() {
+      var portrait = innerHeight > innerWidth * 1.1, key = portrait ? 'p' : 'l'; if (key === mode) return; mode = key;
+      var W = portrait ? 900 : 1600, H = portrait ? 1500 : 1000, s = Math.min(W, H) / 1000, R = rng(portrait ? 11 : 5), paths = [], i, j;
+      var traces = '', step = 50;
+      // Jalur sirkuit: berjalan lurus dan berbelok 45 derajat, berakhir di bantalan (via)
+      for (i = 0; i < (portrait ? 34 : 44); i++) {
+        var x = Math.round(R() * W / step) * step, y = Math.round(R() * H / step) * step, d = 'M' + x + ' ' + y, dir = Math.floor(R() * 8), n = 3 + Math.floor(R() * 4);
+        for (j = 0; j < n; j++) {
+          var len = (1 + Math.floor(R() * 4)) * step, ang = dir * Math.PI / 4; x += Math.round(Math.cos(ang) * len); y += Math.round(Math.sin(ang) * len);
+          d += ' L' + x + ' ' + y; dir = (dir + (R() < .5 ? 1 : 7) + (R() < .2 ? 1 : 0)) % 8;
+        }
+        paths.push(d); traces += '<path d="' + d + '"/><circle cx="' + x + '" cy="' + y + '" r="5"/>';
+      }
+      // Jalur bus: tiga garis sejajar
+      for (i = 0; i < 4; i++) { var bx = Math.round(R() * W / step) * step, by = Math.round(R() * H / step) * step, hz = R() < .5, L = (3 + Math.floor(R() * 5)) * step; for (j = 0; j < 3; j++) traces += hz ? '<path d="M' + bx + ' ' + (by + j * 11) + ' h' + L + '"/>' : '<path d="M' + (bx + j * 11) + ' ' + by + ' v' + L + '"/>'; }
+      // Denyut data yang berjalan di sepanjang jalur
+      var pulses = ''; if (!reduce) for (i = 0; i < 12; i++) { var p = paths[Math.floor(R() * paths.length)]; pulses += '<circle r="3.4"><animateMotion dur="' + (6 + Math.floor(R() * 8)) + 's" begin="-' + Math.floor(R() * 8) + 's" repeatCount="indefinite" path="' + p + '"/></circle>'; }
+      var parts = ''; (portrait ? PORT : LAND).forEach(function (c) { parts += '<g transform="translate(' + Math.round(c[1] * W) + ',' + Math.round(c[2] * H) + ') scale(' + (c[3] * s).toFixed(2) + ')">' + C[c[0]]() + '</g>'; });
+      host.innerHTML = '<svg viewBox="0 0 ' + W + ' ' + H + '" preserveAspectRatio="xMidYMid slice" focusable="false"><g class="iot-trace" id="iotTr">' + traces + '</g><g class="iot-pulse">' + pulses + '</g><g class="iot-parts" id="iotPt">' + parts + '</g></svg>';
+      sync();
+    }
+    // Gerak paralaks halus saat menggulir
+    var tk = false, tr, pt;
+    function par() { tk = false; tr = tr || document.getElementById('iotTr'); pt = pt || document.getElementById('iotPt'); if (!tr) return; var y = window.scrollY; tr.style.transform = 'translateY(' + (-y * .03).toFixed(1) + 'px)'; pt.style.transform = 'translateY(' + (-y * .07).toFixed(1) + 'px)'; }
+    if (!reduce) addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(par); } }, { passive: true });
+    // Hormati "Pemandangan tenang": hentikan denyut data
+    function sync() { var sv = host.querySelector('svg'); if (!sv || !sv.pauseAnimations) return; if (document.body.classList.contains('scene-calm')) sv.pauseAnimations(); else sv.unpauseAnimations(); tr = pt = null; }
+    new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 300); }); build();
   })();
   </script>
 </body>
