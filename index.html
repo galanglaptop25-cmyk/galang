@@ -6,6 +6,11 @@
   <title>GALTECH IoT // SCADA TELEMETRY HUD v4.7</title>
   <meta name="description" content="GALTECH SCADA HUD: dasbor pemantauan dan kontrol lampu tenaga surya berbasis ESP32-S3." />
   <meta name="theme-color" content="#070b13" />
+  <meta name="description" content="GALTECH: dashboard energi surya dan rumah pintar real-time berbasis ESP32 dan MQTT, dengan cuaca akurat, kontrol lampu, dan Mimo si kucing." />
+  <meta property="og:title" content="GALTECH - Smart Energy &amp; IoT Dashboard" />
+  <meta property="og:description" content="Pantau baterai panel surya, kontrol lampu rumah, dan lihat cuaca real-time dalam rumah pintar animasi." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary" />
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
@@ -1489,12 +1494,180 @@
       html body .hud-panel:hover { border-color: color-mix(in srgb, var(--c-cyan) 30%, var(--panel-border)); }
     }
     @keyframes sheetUp { from { transform: translateY(40px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+    /* ================= INTRO, TENTANG PROYEK, TUR TERPANDU ================= */
+    .boot { position: fixed; inset: 0; z-index: 300; display: grid; place-items: center; background: radial-gradient(700px 420px at 50% 40%, rgba(56,189,248,.16), transparent 70%), #050912; transition: opacity .6s ease, visibility .6s ease; animation: bootAway .6s ease 4s forwards; }
+    .boot.hide { opacity: 0; visibility: hidden; }
+    .boot-in { text-align: center; color: #e8f1ff; }
+    .boot-logo { width: 88px; height: 88px; margin: 0 auto; border-radius: 26px; display: grid; place-items: center; font: 800 30px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .02em; color: #5ee0ff;
+      border: 1px solid rgba(94,224,255,.55); background: rgba(94,224,255,.08); box-shadow: 0 0 70px rgba(94,224,255,.35); animation: bootPulse 1.6s ease-in-out infinite; }
+    .boot-title { margin-top: 20px; font: 800 22px/1 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .28em; padding-left: .28em; }
+    .boot-sub { margin-top: 8px; font: 600 12px/1.3 'Plus Jakarta Sans', system-ui, sans-serif; letter-spacing: .12em; color: #8fa3bf; text-transform: uppercase; }
+    .boot-bar { width: 190px; height: 3px; margin: 24px auto 0; border-radius: 3px; background: rgba(255,255,255,.12); overflow: hidden; }
+    .boot-bar i { display: block; height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, #5ee0ff, #4ade9b); animation: bootBar 1.5s ease-out forwards; }
+    @keyframes bootPulse { 0%,100% { transform: scale(1); } 50% { transform: scale(1.06); } }
+    @keyframes bootBar { to { width: 100%; } }
+    @keyframes bootAway { to { opacity: 0; visibility: hidden; pointer-events: none; } }
+    .ab-lead { font-size: 13.5px; line-height: 1.55; color: var(--text-muted); padding: 12px 0 4px; }
+    .ab-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 8px; }
+    .ab-card { padding: 12px; border-radius: 14px; background: var(--sub-bg); border: 1px solid var(--sub-border); font-size: 12.5px; line-height: 1.45; color: var(--text-muted); }
+    .ab-card b { display: block; font-size: 13.5px; color: var(--text-primary); margin-bottom: 3px; }
+    .ab-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .ab-chips span { padding: 5px 10px; border-radius: 999px; font-size: 11.5px; font-weight: 700; color: var(--c-cyan); border: 1px solid color-mix(in srgb, var(--c-cyan) 40%, transparent); background: color-mix(in srgb, var(--c-cyan) 10%, transparent); }
+    .ab-actions { display: flex; flex-wrap: wrap; gap: 8px; padding-top: 14px; }
+    .ab-actions .set-btn.primary { background: var(--c-cyan); color: #06121f; border-color: transparent; }
+    .tour-hole { position: fixed; z-index: 210; border-radius: 16px; pointer-events: none; box-shadow: 0 0 0 9999px rgba(3,7,14,.74), 0 0 0 2px var(--c-cyan), 0 0 28px 2px color-mix(in srgb, var(--c-cyan) 55%, transparent); transition: top .35s ease, left .35s ease, width .35s ease, height .35s ease; }
+    .tour-card { position: fixed; z-index: 211; width: min(330px, calc(100vw - 24px)); padding: 16px; border-radius: 18px; background: var(--panel-grad-2); border: 1px solid var(--panel-border); box-shadow: 0 24px 60px -18px rgba(0,0,0,.8); color: var(--text-primary); transition: top .35s ease, left .35s ease; }
+    .tour-card small { font-size: 11px; font-weight: 800; letter-spacing: .08em; color: var(--c-cyan); text-transform: uppercase; }
+    .tour-card h4 { font-size: 16px; font-weight: 800; margin: 4px 0 6px; }
+    .tour-card p { font-size: 13px; line-height: 1.5; color: var(--text-muted); }
+    .tour-row { display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-top: 14px; }
+    .tour-row .set-btn.primary { background: var(--c-cyan); color: #06121f; border-color: transparent; }
+    .tour-offer { position: fixed; z-index: 120; left: 50%; bottom: 18px; transform: translateX(-50%); width: min(420px, calc(100vw - 24px)); display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 16px; font-size: 13px; font-weight: 600; color: var(--text-primary);
+      background: var(--panel-grad-2); border: 1px solid var(--panel-border); box-shadow: 0 20px 50px -16px rgba(0,0,0,.8); animation: sheetUp .4s cubic-bezier(.3,.9,.3,1) both; }
+    .tour-offer span { flex: 1; }
+    body.presenting { cursor: none; }
+    @media (prefers-reduced-motion: reduce) { .boot-logo { animation: none; } }
+
+    /* ================= TOMBOL MENU LEBIH JELAS ================= */
+    html body .menu-btn { display: flex; align-items: center; gap: 10px; width: auto; height: 44px; padding: 0 16px 0 13px; border-radius: 14px; color: #06121f;
+      background: linear-gradient(135deg, var(--c-cyan), color-mix(in srgb, var(--c-cyan) 55%, var(--c-green))); border: 0; box-shadow: 0 8px 22px -8px color-mix(in srgb, var(--c-cyan) 80%, transparent); }
+    html body .menu-btn:hover { filter: brightness(1.08); }
+    .menu-ico { display: grid; gap: 4px; }
+    html body .menu-btn .menu-ico i { display: block; width: 18px; height: 2.2px; border-radius: 2px; background: currentColor; margin: 0; align-self: auto; }
+    html body .menu-btn .menu-ico i:nth-child(2) { width: 12px; align-self: flex-start; margin-left: 0; }
+    .menu-lbl { font-size: 13.5px; font-weight: 800; letter-spacing: .02em; }
+    .menu-btn.nudge { animation: menuPulse 2s ease-out infinite; }
+    @keyframes menuPulse { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--c-cyan) 65%, transparent); } 70%, 100% { box-shadow: 0 0 0 14px transparent; } }
+    .menu-hint { position: fixed; z-index: 95; padding: 9px 13px; border-radius: 12px; font-size: 12.5px; font-weight: 700; line-height: 1.35; color: #06121f; max-width: 210px;
+      background: #fff; box-shadow: 0 14px 34px -10px rgba(0,0,0,.6); animation: hintBob 1.6s ease-in-out infinite; pointer-events: none; }
+    .menu-hint::before { content: ''; position: absolute; left: 22px; bottom: 100%; border: 7px solid transparent; border-bottom-color: #fff; }
+    @keyframes hintBob { 0%,100% { transform: translateY(0); } 50% { transform: translateY(4px); } }
+    .menu-tab { position: fixed; z-index: 55; left: 0; top: 46%; width: 20px; height: 64px; display: grid; place-items: center; border: 0; border-radius: 0 14px 14px 0; cursor: pointer; font-size: 18px; font-weight: 800; line-height: 1;
+      color: #06121f; background: var(--c-cyan); box-shadow: 4px 0 18px -4px color-mix(in srgb, var(--c-cyan) 70%, transparent); animation: tabNudge 5s ease-in-out infinite; }
+    body.menu-open .menu-tab, body.menu-open .menu-hint { display: none; }
+    @keyframes tabNudge { 0%, 85%, 100% { transform: translateX(0); } 92% { transform: translateX(6px); } }
+    @media (prefers-reduced-motion: reduce) { .menu-btn.nudge, .menu-hint, .menu-tab { animation: none; } }
+
+    /* ================= KELAS PERUSAHAAN: FOOTER, STATUS SISTEM, KEAMANAN, AKSESIBILITAS ================= */
+    .skip-link { position: fixed; left: 12px; top: -60px; z-index: 400; padding: 10px 16px; border-radius: 12px; font-weight: 800; font-size: 13px; background: var(--c-cyan); color: #06121f; transition: top .2s ease; }
+    .skip-link:focus { top: 12px; }
+    .ent-foot { margin-top: 28px; padding: 26px 22px 18px; border-radius: 22px; background: color-mix(in srgb, var(--panel-grad-2, #0b1220) 90%, transparent); border: 1px solid var(--panel-border); }
+    .ent-grid { display: grid; gap: 24px; grid-template-columns: 1.4fr repeat(3, 1fr); }
+    .ent-brand { display: flex; gap: 12px; align-items: flex-start; }
+    .ent-logo { flex: 0 0 auto; width: 42px; height: 42px; border-radius: 13px; display: grid; place-items: center; font: 800 15px/1 'Plus Jakarta Sans', system-ui, sans-serif; color: #06121f; background: linear-gradient(135deg, var(--c-cyan), var(--c-green)); }
+    .ent-brand b { display: block; font-size: 15px; font-weight: 800; color: var(--text-primary); }
+    .ent-brand p { font-size: 12.5px; line-height: 1.5; color: var(--text-muted); margin-top: 4px; max-width: 34ch; }
+    .ent-col h5 { font-size: 11px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--text-muted); margin-bottom: 10px; }
+    .ent-col button { display: block; padding: 5px 0; border: 0; background: none; cursor: pointer; font-size: 13px; font-weight: 600; text-align: left; color: var(--text-primary); }
+    .ent-col button:hover { color: var(--c-cyan); }
+    .ent-bar { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--sub-border); font-size: 11.5px; color: var(--text-muted); }
+    .ent-chip { display: inline-flex; align-items: center; gap: 7px; padding: 5px 11px; border-radius: 999px; font-weight: 700; cursor: pointer; border: 1px solid var(--sub-border); background: var(--sub-bg); color: var(--text-primary); }
+    .ent-chip i { width: 8px; height: 8px; border-radius: 50%; background: var(--c-green); box-shadow: 0 0 8px var(--c-green); }
+    .ent-chip.warn i { background: var(--c-yellow); box-shadow: 0 0 8px var(--c-yellow); } .ent-chip.bad i { background: var(--c-red); box-shadow: 0 0 8px var(--c-red); }
+    @media (max-width: 860px) { .ent-grid { grid-template-columns: 1fr 1fr; } .ent-brand { grid-column: 1 / -1; } }
+    .st-row { display: flex; align-items: flex-start; gap: 12px; padding: 11px 12px; border-radius: 12px; background: var(--sub-bg); border: 1px solid var(--sub-border); }
+    .st-row i { flex: 0 0 auto; width: 10px; height: 10px; margin-top: 5px; border-radius: 50%; background: var(--c-green); box-shadow: 0 0 8px var(--c-green); }
+    .st-row.warn i { background: var(--c-yellow); box-shadow: 0 0 8px var(--c-yellow); } .st-row.bad i { background: var(--c-red); box-shadow: 0 0 8px var(--c-red); } .st-row.info i { background: var(--c-cyan); box-shadow: 0 0 8px var(--c-cyan); }
+    .st-row b { display: block; font-size: 13.5px; color: var(--text-primary); } .st-row small { display: block; font-size: 12px; color: var(--text-muted); margin-top: 1px; line-height: 1.4; }
+    .pin-in { width: 100%; text-align: center; letter-spacing: .6em; padding: 12px 12px 12px calc(12px + .6em); font-size: 26px; font-weight: 800; border-radius: 14px; border: 1px solid var(--panel-border); background: var(--sub-bg); color: var(--text-primary); }
+    .pin-err { min-height: 1.3em; margin-top: 8px; text-align: center; font-size: 12.5px; font-weight: 700; color: var(--c-red); }
+
+    /* ================= SISTEM DESAIN TINGKAT LANJUT: tipografi, gerak, kedalaman, interaksi ================= */
+    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+    html body { font-optical-sizing: auto; font-kerning: normal; }
+    html body h1, html body h2, html body h3 { text-wrap: balance; }
+    html body p { text-wrap: pretty; }
+    .summary-value, .hero-volt, #heroPct, .font-digital, .wx-temp, .sun-stat b, .wx-tile b { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
+    html body button, html body .nav-link, html body a { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+    html body button:not(:disabled):active { transform: scale(.97); }
+    html body :focus-visible { outline: 2px solid var(--c-cyan); outline-offset: 3px; border-radius: 8px; }
+    ::selection { background: color-mix(in srgb, var(--c-cyan) 40%, transparent); color: #fff; }
+    /* Bilah kemajuan gulir */
+    .scroll-bar { position: fixed; left: 0; top: 0; z-index: 250; height: 3px; width: 100%; transform-origin: 0 50%; transform: scaleX(0); background: linear-gradient(90deg, var(--c-cyan), var(--c-green)); box-shadow: 0 0 12px color-mix(in srgb, var(--c-cyan) 70%, transparent); pointer-events: none; }
+    /* Sorot cahaya mengikuti kursor di setiap panel (perangkat dengan mouse) */
+    @media (hover: hover) and (pointer: fine) {
+      html body .hud-panel { position: relative; }
+      html body .hud-panel.sidebar { position: fixed; }
+      html body .hud-panel::after { display: block; content: ''; position: absolute; inset: 0; border-radius: inherit; pointer-events: none; opacity: 0; transition: opacity .35s ease; z-index: 0;
+        background: radial-gradient(380px circle at var(--mx, 50%) var(--my, 50%), color-mix(in srgb, var(--c-cyan) 13%, transparent), transparent 62%); }
+      html body .hud-panel:hover::after { opacity: 1; }
+      html body #skyHero.hud-panel::after, html body .sky-hero::after { display: none; }
+    }
+    /* Muncul halus saat panel masuk layar */
+    .rv { opacity: 0; transform: translateY(18px); }
+    .rv.rv-in { opacity: 1; transform: none; transition: opacity .6s cubic-bezier(.2,.8,.2,1), transform .6s cubic-bezier(.2,.8,.2,1); }
+    /* Kerangka pemuatan saat belum ada data */
+    body.awaiting-data #heroVolt, body.awaiting-data #heroPct { animation: skel 1.4s ease-in-out infinite; }
+    @keyframes skel { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
+    @media (prefers-contrast: more) { html body .hud-panel { border-color: rgba(255,255,255,.55); } .wx-tip, .set-row, .st-row { border-color: rgba(255,255,255,.45); } }
+    @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .rv { opacity: 1; transform: none; } .scroll-bar { display: none; } body.awaiting-data #heroVolt, body.awaiting-data #heroPct { animation: none; } }
+
+    /* ================= TAMPILAN LIQUID GLASS (gaya iOS) ================= */
+    html[data-theme="dark"] { --lg-tint: rgba(18, 26, 48, .36); --lg-hi: rgba(255,255,255,.5); --lg-lo: rgba(255,255,255,.07); --lg-edge: rgba(255,255,255,.17); --lg-shadow: rgba(0,0,0,.6); --lg-fill: rgba(255,255,255,.07); }
+    html[data-theme="light"] { --lg-tint: rgba(255,255,255,.48); --lg-hi: rgba(255,255,255,.95); --lg-lo: rgba(255,255,255,.35); --lg-edge: rgba(255,255,255,.8); --lg-shadow: rgba(40,64,110,.3); --lg-fill: rgba(255,255,255,.4); }
+    html body { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'SF Pro Text', 'Plus Jakarta Sans', system-ui, sans-serif; }
+    html body .font-hud { font-family: -apple-system, BlinkMacSystemFont, 'SF Pro Display', 'Plus Jakarta Sans', system-ui, sans-serif !important; }
+    .crt-scanlines { display: none !important; }
+
+    /* Latar warna yang bergerak pelan: kaca baru terlihat "hidup" bila ada warna di belakangnya */
+    .lg-bg { position: fixed; inset: 0; z-index: 0; overflow: hidden; pointer-events: none; }
+    .lg-bg i { position: absolute; border-radius: 50%; filter: blur(64px); opacity: .5; animation: lgFloat 28s ease-in-out infinite; will-change: transform; }
+    .lg-bg i:nth-child(1) { width: 46vmax; height: 46vmax; left: -12vmax; top: -14vmax; background: #25cfff; }
+    .lg-bg i:nth-child(2) { width: 40vmax; height: 40vmax; right: -10vmax; top: 4vmax; background: #8b5cf6; animation-delay: -7s; }
+    .lg-bg i:nth-child(3) { width: 44vmax; height: 44vmax; left: 14vw; bottom: -24vmax; background: #ff4fa3; opacity: .38; animation-delay: -14s; }
+    .lg-bg i:nth-child(4) { width: 32vmax; height: 32vmax; right: 6vw; bottom: -10vmax; background: #34d399; opacity: .34; animation-delay: -21s; }
+    html[data-theme="light"] .lg-bg i { opacity: .55; filter: blur(70px); }
+    @keyframes lgFloat { 0%, 100% { transform: translate(0, 0) scale(1); } 33% { transform: translate(5vmax, 4vmax) scale(1.08); } 66% { transform: translate(-4vmax, 6vmax) scale(.95); } }
+    body.scene-calm .lg-bg i { animation: none; }
+
+    /* Panel kaca: blur + saturasi, tepi cahaya (specular), dan bayangan lembut */
+    html[data-theme] body .hud-panel { border-radius: 28px; border: 1px solid var(--lg-edge) !important;
+      background: linear-gradient(135deg, rgba(255,255,255,.17), rgba(255,255,255,0) 42%, rgba(255,255,255,.07)), var(--lg-tint) !important;
+      -webkit-backdrop-filter: blur(22px) saturate(175%); backdrop-filter: blur(22px) saturate(175%);
+      box-shadow: inset 0 1px 0 var(--lg-hi), inset 0 -1px 0 var(--lg-lo), inset 1px 0 0 var(--lg-lo), 0 26px 54px -24px var(--lg-shadow), 0 2px 10px rgba(0,0,0,.12) !important; }
+    html[data-theme] body .hud-panel::before { content: ''; display: block; position: absolute; inset: 0; border-radius: inherit; padding: 1px; pointer-events: none; z-index: 1;
+      background: linear-gradient(135deg, rgba(255,255,255,.7), rgba(255,255,255,.05) 32%, rgba(255,255,255,.02) 62%, rgba(255,255,255,.42));
+      -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask: linear-gradient(#000 0 0) content-box exclude, linear-gradient(#000 0 0); mask-composite: exclude; opacity: .8; }
+    html[data-theme] body .hud-subbox { border-radius: 18px; background: var(--lg-fill) !important; border: 1px solid var(--lg-edge) !important; box-shadow: inset 0 1px 0 var(--lg-hi), inset 0 -1px 0 var(--lg-lo) !important; }
+    html[data-theme] body #sec-sky .sky-hero { border-radius: 22px 22px 0 0; }
+
+    /* Menu samping dan jendela: kaca lebih pekat agar teks tetap terbaca */
+    html[data-theme] body .hud-panel.sidebar { border-radius: 32px; -webkit-backdrop-filter: blur(34px) saturate(190%); backdrop-filter: blur(34px) saturate(190%);
+      background: linear-gradient(145deg, rgba(255,255,255,.2), rgba(255,255,255,.03) 50%, rgba(255,255,255,.1)), rgba(12, 20, 40, .56) !important; }
+    html[data-theme="light"] body .hud-panel.sidebar { background: linear-gradient(145deg, rgba(255,255,255,.7), rgba(255,255,255,.3)), rgba(255,255,255,.4) !important; }
+    html body .set-box, html body .tour-card, html body .tour-offer, html body .ent-foot, html body .toast {
+      border-radius: 28px; border: 1px solid var(--lg-edge); -webkit-backdrop-filter: blur(30px) saturate(185%); backdrop-filter: blur(30px) saturate(185%);
+      background: linear-gradient(145deg, rgba(255,255,255,.2), rgba(255,255,255,.04) 50%, rgba(255,255,255,.1)), rgba(14, 22, 42, .6);
+      box-shadow: inset 0 1px 0 var(--lg-hi), inset 0 -1px 0 var(--lg-lo), 0 30px 70px -24px var(--lg-shadow); }
+    html[data-theme="light"] body .set-box, html[data-theme="light"] body .tour-card, html[data-theme="light"] body .tour-offer, html[data-theme="light"] body .ent-foot, html[data-theme="light"] body .toast { background: linear-gradient(145deg, rgba(255,255,255,.85), rgba(255,255,255,.5)), rgba(255,255,255,.5); }
+    html body .wx-tip, html body .set-row, html body .st-row, html body .ab-card { border-radius: 18px; background: var(--lg-fill); border: 1px solid var(--lg-edge); box-shadow: inset 0 1px 0 var(--lg-hi), inset 0 -1px 0 var(--lg-lo); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+
+    /* Tombol kapsul kaca */
+    html body .set-btn, html body .set-seg button, html body .cat-tool, html body .cat-love, html body .wx-btn, html body .sun-toggle, html body .hero-btn:not(.hero-btn-primary), html body .ent-chip {
+      border-radius: 999px; border: 1px solid var(--lg-edge); background: linear-gradient(180deg, rgba(255,255,255,.26), rgba(255,255,255,.05)), var(--lg-fill);
+      box-shadow: inset 0 1px 0 var(--lg-hi), 0 8px 18px -10px var(--lg-shadow); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    html body .set-btn.primary, html body .set-seg button[aria-pressed="true"], html body #sec-sky > .cat-tools .cat-tool[aria-pressed="true"], html body .cat-tool[aria-pressed="true"] {
+      color: #04202b; border-color: rgba(255,255,255,.7); background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.08)), color-mix(in srgb, var(--c-cyan) 82%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.85), 0 10px 22px -10px var(--c-cyan); }
+    html body .menu-btn { border: 1px solid rgba(255,255,255,.65); color: #04202b; border-radius: 999px;
+      background: linear-gradient(180deg, rgba(255,255,255,.6), rgba(255,255,255,.12)), color-mix(in srgb, var(--c-cyan) 78%, transparent); box-shadow: inset 0 1px 0 rgba(255,255,255,.9), 0 12px 26px -10px var(--c-cyan); -webkit-backdrop-filter: blur(12px); backdrop-filter: blur(12px); }
+    html body .nav-link { border-radius: 16px; }
+    html body .nav-link.active { background: linear-gradient(180deg, rgba(255,255,255,.24), rgba(255,255,255,.05)); box-shadow: inset 0 1px 0 rgba(255,255,255,.45), 0 8px 18px -10px var(--lg-shadow); }
+    html body .menu-tab { border: 1px solid rgba(255,255,255,.6); border-left: 0; background: linear-gradient(180deg, rgba(255,255,255,.55), rgba(255,255,255,.1)), color-mix(in srgb, var(--c-cyan) 75%, transparent); -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px); }
+    @media (max-width: 640px) { html[data-theme] body .hud-panel { border-radius: 24px; -webkit-backdrop-filter: blur(16px) saturate(165%); backdrop-filter: blur(16px) saturate(165%); } .lg-bg i { filter: blur(48px); } }
+    @media (prefers-reduced-transparency: reduce) {
+      html[data-theme] body .hud-panel, html body .set-box, html body .tour-card, html body .ent-foot { -webkit-backdrop-filter: none; backdrop-filter: none; background: var(--panel-grad-2) !important; }
+      .lg-bg { display: none; }
+    }
+    @media (prefers-reduced-motion: reduce) { .lg-bg i { animation: none; } }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
   </script>
 </head>
 <body class="font-mono min-h-screen relative pb-8 sm:pb-10 selection:bg-hud-pink selection:text-white">
+<div class="boot" id="boot" aria-hidden="true"><div class="boot-in"><div class="boot-logo">GT</div><div class="boot-title">GALTECH</div><div class="boot-sub">Smart Energy &amp; IoT Telemetry</div><div class="boot-bar"><i></i></div></div></div>
+<script>try{if(sessionStorage.getItem('gt_boot')){var b=document.getElementById('boot');if(b)b.remove();}}catch(e){}</script>
 
   <div id="crtOverlay" class="crt-scanlines fixed inset-0 z-50"></div>
 
@@ -1558,7 +1731,7 @@
         <!-- Baris 1 HP/Tablet: Brand Sistem + Status Koneksi -->
         <div class="flex items-center justify-between gap-2">
           <div class="flex items-center gap-3 sm:gap-4 min-w-0">
-            <button type="button" id="menuBtn" class="menu-btn" aria-label="Buka menu" aria-controls="sideNav" aria-expanded="false"><i></i><i></i><i></i></button>
+            <button type="button" id="menuBtn" class="menu-btn" aria-label="Buka menu" aria-controls="sideNav" aria-expanded="false"><span class="menu-ico"><i></i><i></i><i></i></span><span class="menu-lbl">Menu</span></button>
             <div class="hdr-logo hidden sm:flex w-12 h-12 border border-hud-cyan/60 bg-hud-cyan/10 items-center justify-center shrink-0 relative">
               <span class="font-hud font-extrabold text-hud-cyan text-base glow-cyan">GT</span>
               <span class="absolute -bottom-1 -right-1 w-2 h-2 bg-hud-green"></span>
@@ -1626,12 +1799,6 @@
               class="font-hud font-bold text-[8px] sm:text-[9px] px-2 sm:px-2.5 py-2.5 border border-hud-yellow/70 text-hud-yellow hover:bg-hud-yellow hover:text-black transition cursor-pointer text-center tracking-wider"
               style="background-color: var(--btn-bg)">
               MODE: DARK
-            </button>
-
-            <button id="simBtn" onclick="toggleDemoMode()"
-              class="font-hud font-bold text-[8px] sm:text-[9px] px-2 sm:px-2.5 py-2.5 border transition cursor-pointer hover:border-hud-green hover:text-hud-green text-center tracking-wider"
-              style="background-color: var(--btn-bg); border-color: var(--sub-border); color: var(--text-muted)">
-              SIM: OFF
             </button>
 
             <button id="sfxBtn" onclick="toggleSFX()"
@@ -5737,7 +5904,7 @@ async function pickGroqModel() {
 
     function toggleDemoMode() {
       isSimMode = !isSimMode;
-      const btn = document.getElementById('simBtn');
+      const btn = document.getElementById('simBtn') || document.createElement('button');
       if (isSimMode) {
         btn.textContent = 'SIM: ON';
         btn.className = 'font-hud font-bold text-[8px] sm:text-[9px] px-2 sm:px-2.5 py-2.5 border border-hud-green bg-hud-green/20 text-hud-green transition cursor-pointer text-center tracking-wider';
@@ -7011,6 +7178,303 @@ async function pickGroqModel() {
   (function () {
     if (typeof showToast !== 'function') return; var orig = showToast, last = {};
     window.showToast = function (m) { var k = String(m), n = Date.now(); if (last.k === k && n - last.t < 6000) return; last = { k: k, t: n }; return orig.apply(this, arguments); };
+  })();
+  </script>
+  <script>
+  /* Intro, Tentang proyek, Tur terpandu, dan Mode presentasi (untuk juri/penonton) */
+  (function () {
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
+    function go(v) { var a = document.querySelector('.nav-link[data-go="' + v + '"]'); if (a) a.click(); }
+    function vis(e) { return e && e.getClientRects().length > 0; }
+    function toast(t) { if (typeof showToast === 'function') showToast(t, 'ok'); }
+    var side = document.querySelector('.sidebar'), nav = side && side.querySelector('.sb-nav');
+
+    // ===== Intro =====
+    var boot = $('boot');
+    function endBoot() { if (!boot) return; boot.classList.add('hide'); try { sessionStorage.setItem('gt_boot', '1'); } catch (e) {} var b = boot; boot = null; setTimeout(function () { b.remove(); offerTour(); }, 700); }
+    if (boot) { boot.addEventListener('click', endBoot); setTimeout(endBoot, 1800); } else setTimeout(offerTour, 1500);
+
+    // ===== Tur terpandu =====
+    var STEPS = [
+      { s: '#menuBtn', t: 'Menu & pengaturan', d: 'Buka menu untuk berpindah halaman serta mengatur lokasi cuaca, tema, bahasa, dan Mimo. Semua pengaturan ikut tersinkron ke semua perangkat.' },
+      { s: '.hero', t: 'Status sistem real-time', d: 'Tegangan dan persen baterai dari ESP32 tampil langsung lewat MQTT, lengkap dengan status koneksi dan peringatan.' },
+      { s: '#skyHero', t: 'Rumah pintar & cuaca', d: 'Pemandangan hidup: matahari, bulan, cuaca, dan lampu rumah mengikuti data sebenarnya. Warna langit berubah sesuai waktu dan cuaca.' },
+      { s: '#catWrap', t: 'Kenalan dengan Mimo', d: 'Elus, beri makan, ajak main, atau seret Mimo ke atap, pohon, kursi, bahkan ke dalam rumah. Aksinya muncul real-time di perangkat lain.' },
+      { s: '#wxTips', t: 'Saran hari ini', d: 'Jam puncak tenaga surya, perkiraan hujan, dan kekuatan UV dihitung otomatis dari data cuaca.' }
+    ], tour = null;
+    function endTour(done) { if (!tour) return; tour.hole.remove(); tour.card.remove(); document.removeEventListener('keydown', tour.key); window.removeEventListener('resize', tour.rs); tour = null; try { if (done) localStorage.setItem('galtech_tour_done', '1'); } catch (e) {} }
+    function startTour() {
+      endTour(); document.body.classList.remove('menu-open'); go('home'); var m = $('setModal'); if (m && !m.hidden) $('setClose').click(); closeAbout();
+      var list = STEPS.filter(function (s) { return vis(document.querySelector(s.s)); }), i = 0; if (!list.length) return;
+      var hole = el('div', 'tour-hole'), card = el('div', 'tour-card'); card.setAttribute('role', 'dialog'); card.setAttribute('aria-live', 'polite'); document.body.appendChild(hole); document.body.appendChild(card);
+      function place() {
+        var t = document.querySelector(list[i].s); if (!t) return; var r = t.getBoundingClientRect(), pad = 6, vw = innerWidth, vh = innerHeight;
+        hole.style.top = (r.top - pad) + 'px'; hole.style.left = (r.left - pad) + 'px'; hole.style.width = (r.width + pad * 2) + 'px'; hole.style.height = (r.height + pad * 2) + 'px';
+        var ch = card.offsetHeight, cw = card.offsetWidth, below = vh - r.bottom, top = below > ch + 24 ? r.bottom + 14 : (r.top > ch + 24 ? r.top - ch - 14 : Math.max(12, vh - ch - 14));
+        card.style.top = Math.max(12, top) + 'px'; card.style.left = Math.max(12, Math.min(vw - cw - 12, r.left + r.width / 2 - cw / 2)) + 'px';
+      }
+      function show() {
+        var s = list[i]; card.innerHTML = '<small>Langkah ' + (i + 1) + ' dari ' + list.length + '</small><h4>' + s.t + '</h4><p>' + s.d + '</p><div class="tour-row"><button type="button" class="set-btn" data-a="skip">Lewati</button><span><button type="button" class="set-btn" data-a="prev"' + (i ? '' : ' disabled') + '>Kembali</button> <button type="button" class="set-btn primary" data-a="next">' + (i === list.length - 1 ? 'Selesai' : 'Lanjut') + '</button></span></div>';
+        var t = document.querySelector(s.s); t.scrollIntoView({ block: 'center', behavior: 'smooth' }); place(); setTimeout(place, 450); setTimeout(place, 900);
+      }
+      card.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; var a = b.dataset.a;
+        if (a === 'skip') endTour(true); else if (a === 'prev' && i > 0) { i--; show(); } else if (a === 'next') { if (i === list.length - 1) { endTour(true); toast('Tur selesai. Selamat menjelajah!'); } else { i++; show(); } } });
+      tour = { hole: hole, card: card, rs: place, key: function (e) { if (e.key === 'Escape') endTour(true); else if (e.key === 'ArrowRight') { var n = card.querySelector('[data-a=next]'); n && n.click(); } else if (e.key === 'ArrowLeft') { var p = card.querySelector('[data-a=prev]'); p && p.click(); } } };
+      document.addEventListener('keydown', tour.key); window.addEventListener('resize', place); window.addEventListener('scroll', place, { passive: true }); show();
+    }
+    function offerTour() {
+      try { if (localStorage.getItem('galtech_tour_done') || $('tourOffer')) return; } catch (e) {}
+      var o = el('div', 'tour-offer', '<span>Pertama kali di sini? Ikuti tur singkat 30 detik.</span><button type="button" class="set-btn" data-a="no">Nanti</button><button type="button" class="set-btn primary" data-a="yes">Mulai tur</button>'); o.id = 'tourOffer'; document.body.appendChild(o);
+      o.addEventListener('click', function (e) { var b = e.target.closest('button'); if (!b) return; o.remove(); if (b.dataset.a === 'yes') startTour(); else { try { localStorage.setItem('galtech_tour_done', '1'); } catch (er) {} } });
+      setTimeout(function () { if (o.parentNode) o.remove(); }, 14000);
+    }
+
+    // ===== Mode presentasi: berpindah halaman otomatis dengan data demo =====
+    var pres = null;
+    function stopPres(msg) {
+      if (!pres) return; clearInterval(pres.t); document.removeEventListener('pointerdown', pres.stop, true); document.removeEventListener('keydown', pres.stop, true); document.body.classList.remove('presenting');
+      if (!pres.wasSim && typeof isSimMode !== 'undefined' && isSimMode && typeof toggleDemoMode === 'function') toggleDemoMode(); pres = null; go('home'); toast(msg || 'Mode presentasi selesai.');
+    }
+    function startPres() {
+      closeAbout(); document.body.classList.remove('menu-open'); var wasSim = typeof isSimMode !== 'undefined' && isSimMode;
+      if (!wasSim && typeof toggleDemoMode === 'function') toggleDemoMode();
+      var order = ['home', 'energy', 'sensor', 'lamp', 'voice', 'history'].filter(function (v) { return document.querySelector('.nav-link[data-go="' + v + '"]'); }), k = 0; go(order[0]);
+      pres = { wasSim: wasSim, stop: function () { setTimeout(function () { stopPres('Mode presentasi dihentikan.'); }, 0); }, t: setInterval(function () { k = (k + 1) % order.length; go(order[k]); window.scrollTo({ top: 0, behavior: 'smooth' }); }, 11000) };
+      document.body.classList.add('presenting'); setTimeout(function () { if (pres) { document.addEventListener('pointerdown', pres.stop, true); document.addEventListener('keydown', pres.stop, true); } }, 600);
+      toast('Mode presentasi dimulai. Sentuh layar atau tekan tombol apa saja untuk berhenti.');
+    }
+
+    // ===== Tentang proyek =====
+    var about = el('div', 'set-modal'); about.id = 'aboutModal'; about.hidden = true;
+    about.innerHTML = '<div class="set-box" role="dialog" aria-modal="true" aria-labelledby="abTitle"><div class="set-head"><div><h2 id="abTitle">Tentang GALTECH</h2><p>Dashboard energi &amp; rumah pintar berbasis IoT</p></div><button type="button" class="menu-close" id="abClose" aria-label="Tutup">&times;</button></div><div class="set-body">' +
+      '<p class="ab-lead">Memantau tegangan dan baterai panel surya dari ESP32 secara real-time, mengontrol lampu rumah, dan menampilkan semuanya dalam rumah pintar animasi yang mengikuti cuaca dan waktu nyata, ditemani Mimo si kucing.</p>' +
+      '<section class="set-sec"><h3>Fitur utama</h3><div class="ab-grid">' +
+      '<div class="ab-card"><b>Monitoring real-time</b>Tegangan, persen baterai, grafik, dan riwayat lewat MQTT dari ESP32.</div>' +
+      '<div class="ab-card"><b>Kontrol lampu 8 ruangan</b>Saklar, jadwal timer, perintah suara, dan otomatis senja.</div>' +
+      '<div class="ab-card"><b>Cuaca lebih akurat</b>Kondisi saat ini dari konsensus 3 model, plus saran jam puncak tenaga surya, hujan, dan UV.</div>' +
+      '<div class="ab-card"><b>Rumah pintar hidup</b>Matahari, bulan, langit, dan lampu rumah bergerak sesuai data nyata.</div>' +
+      '<div class="ab-card"><b>Mimo si kucing</b>Bisa dielus, diajak main, dan ditaruh di mana saja. Suaranya dibuat langsung oleh kode.</div>' +
+      '<div class="ab-card"><b>Sinkron semua perangkat</b>Pengaturan dan aksi Mimo muncul langsung di HP, tablet, dan laptop lain.</div></div></section>' +
+      '<section class="set-sec"><h3>Teknologi</h3><div class="ab-chips"><span>ESP32</span><span>MQTT WebSocket</span><span>Open-Meteo</span><span>Web Audio API</span><span>SVG &amp; CSS</span><span>Tailwind</span></div></section>' +
+      '<div class="ab-actions"><button type="button" class="set-btn primary" id="abTour">Mulai tur singkat</button><button type="button" class="set-btn" id="abPres">Mode presentasi (demo otomatis)</button><button type="button" class="set-btn" id="abDemo">Nyalakan/matikan data demo</button></div></div></div>';
+    document.body.appendChild(about);
+    function openAbout() { document.body.classList.remove('menu-open'); about.hidden = false; $('abClose').focus(); }
+    function closeAbout() { about.hidden = true; }
+    $('abClose').onclick = closeAbout; about.addEventListener('click', function (e) { if (e.target === about) closeAbout(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !about.hidden) closeAbout(); });
+    $('abTour').onclick = function () { closeAbout(); startTour(); }; $('abPres').onclick = startPres;
+    $('abDemo').onclick = function () { if (typeof toggleDemoMode === 'function') toggleDemoMode(); };
+    if (nav) { var a = el('a', 'nav-link', '<span class="nav-dot"></span>Tentang proyek'); a.href = '#'; a.id = 'openAbout'; a.onclick = function (e) { e.preventDefault(); openAbout(); }; nav.appendChild(a); }
+  })();
+  </script>
+  <script>
+  /* Membuat tombol menu geser mudah ditemukan: label "Menu", petunjuk pertama kali, tab di tepi kiri, dan geser dari tepi kiri layar */
+  (function () {
+    var btn = document.getElementById('menuBtn'); if (!btn) return;
+    function seen() { try { return !!localStorage.getItem('galtech_menu_seen'); } catch (e) { return false; } }
+    function markSeen() { try { localStorage.setItem('galtech_menu_seen', '1'); } catch (e) {} btn.classList.remove('nudge'); if (hint) { hint.remove(); hint = null; } }
+    var hint = null;
+    if (!seen()) {
+      btn.classList.add('nudge');
+      hint = document.createElement('div'); hint.className = 'menu-hint'; hint.textContent = 'Ketuk di sini untuk membuka menu'; document.body.appendChild(hint);
+      var place = function () { if (!hint) return; var r = btn.getBoundingClientRect(); hint.style.left = Math.max(8, r.left) + 'px'; hint.style.top = (r.bottom + 12) + 'px'; };
+      place(); window.addEventListener('resize', place); window.addEventListener('scroll', place, { passive: true }); setTimeout(place, 1200);
+      setTimeout(function () { if (hint) { hint.remove(); hint = null; } }, 20000);
+    }
+    new MutationObserver(function () { if (document.body.classList.contains('menu-open')) markSeen(); }).observe(document.body, { attributes: true, attributeFilter: ['class'] });
+    btn.addEventListener('click', markSeen);
+
+    var tab = document.createElement('button'); tab.type = 'button'; tab.className = 'menu-tab'; tab.setAttribute('aria-label', 'Buka menu'); tab.innerHTML = '&rsaquo;';
+    tab.onclick = function () { btn.click(); }; document.body.appendChild(tab);
+
+    // Geser dari tepi kiri untuk membuka, geser ke kiri untuk menutup
+    var sx = 0, sy = 0;
+    document.addEventListener('touchstart', function (e) { var t = e.touches[0]; sx = t.clientX; sy = t.clientY; }, { passive: true });
+    document.addEventListener('touchend', function (e) {
+      var t = e.changedTouches[0], dx = t.clientX - sx, dy = t.clientY - sy, open = document.body.classList.contains('menu-open');
+      if (Math.abs(dy) > 60) return;
+      if (!open && sx < 26 && dx > 60) btn.click(); else if (open && dx < -60) btn.click();
+    }, { passive: true });
+  })();
+  </script>
+  <script>
+  /* Fitur kelas perusahaan: footer, Status sistem, ekspor & laporan, kunci PIN kontrol lampu, penampung error */
+  (function () {
+    function $(id) { return document.getElementById(id); }
+    function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html) e.innerHTML = html; return e; }
+    function go(v) { var a = document.querySelector('.nav-link[data-go="' + v + '"]'); if (a) a.click(); }
+    function toast(t) { if (typeof showToast === 'function') showToast(t, 'ok'); }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    function dl(name, mime, text) { var b = new Blob([text], { type: mime }), u = URL.createObjectURL(b), a = el('a'); a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 3000); }
+    var VER = 'v2.0';
+
+    // ----- Penampung error & latensi (untuk diagnosis) -----
+    var ERR = []; function cap(m) { ERR.unshift(new Date().toLocaleTimeString('id-ID', { hour12: false }) + '  ' + String(m).slice(0, 160)); ERR.length = Math.min(ERR.length, 10); }
+    window.addEventListener('error', function (e) { cap(e.message); }); window.addEventListener('unhandledrejection', function (e) { cap(e.reason && e.reason.message || e.reason); });
+    if (typeof updateSignalUI === 'function') { var us = updateSignalUI; window.updateSignalUI = function (ms) { window.__lat = ms; return us.apply(this, arguments); }; }
+
+    // ----- Pemeriksaan status -----
+    function checks() {
+      var L = [], on = navigator.onLine, brk = typeof client !== 'undefined' && client && client.connected, sim = typeof isSimMode !== 'undefined' && isSimMode;
+      L.push([on ? 'ok' : 'bad', 'Koneksi internet', on ? 'Tersambung.' : 'Tidak ada internet.']);
+      L.push([brk ? 'ok' : (on ? 'warn' : 'bad'), 'Broker MQTT', brk ? 'Tersambung' + (window.__lat ? ', latensi ±' + window.__lat + ' ms.' : '.') : 'Terputus, mencoba menghubungkan ulang.']);
+      var dev = 'info', dtxt = 'Menunggu data perangkat.';
+      if (sim) { dev = 'info'; dtxt = 'Mode simulasi aktif (data bukan dari ESP32).'; }
+      else if (typeof deviceOnline === 'function' && deviceOnline()) { dev = 'ok'; var age = typeof lastTelemetryTs !== 'undefined' && lastTelemetryTs ? Math.round((Date.now() - lastTelemetryTs) / 1000) : null; dtxt = 'ESP32 online' + (age !== null ? ', data terakhir ' + age + ' detik lalu.' : '.'); }
+      else if (typeof lastTelemetryTs !== 'undefined' && lastTelemetryTs) { dev = 'warn'; dtxt = 'ESP32 tidak mengirim data baru.'; }
+      L.push([dev, 'Perangkat ESP32', dtxt]);
+      var d = typeof wxData !== 'undefined' && wxData && wxData.d, src = d ? (d._src === 'google' ? 'Google Weather + Open-Meteo' : (d._src === 'consensus' ? 'Open-Meteo konsensus 3 model' : 'Open-Meteo')) : null;
+      L.push([d ? 'ok' : 'warn', 'Data cuaca', d ? 'Sumber: ' + src + (d.current && d.current.time ? '. Pembaruan ' + d.current.time.replace('T', ' ') + '.' : '.') : 'Belum ada data cuaca.']);
+      var ui = {}; try { ui = JSON.parse(localStorage.getItem('galtech_ui') || '{}'); } catch (e) {}
+      L.push([ui.sync === false ? 'info' : (brk ? 'ok' : 'warn'), 'Sinkronisasi antar perangkat', ui.sync === false ? 'Dimatikan di perangkat ini.' : (brk ? 'Aktif.' : 'Menunggu broker.')]);
+      var n = 0; try { for (var i = 0; i < localStorage.length; i++) n += (localStorage.getItem(localStorage.key(i)) || '').length; } catch (e) {}
+      L.push(['ok', 'Penyimpanan lokal', '±' + Math.round(n / 1024) + ' KB dipakai oleh pengaturan dan log.']);
+      L.push([ERR.length ? 'warn' : 'ok', 'Kesalahan skrip', ERR.length ? ERR.length + ' kejadian terbaru, lihat laporan diagnosis.' : 'Tidak ada kesalahan.']);
+      return L;
+    }
+    function overall() { var c = checks(), bad = c.some(function (x) { return x[0] === 'bad'; }), warn = c.some(function (x) { return x[0] === 'warn'; }); return bad ? 'bad' : (warn ? 'warn' : 'ok'); }
+    var TXT = { ok: 'Semua sistem normal', warn: 'Perlu perhatian', bad: 'Ada gangguan' };
+
+    // ----- Modal Status sistem -----
+    var st = el('div', 'set-modal'); st.hidden = true; st.id = 'statusModal';
+    st.innerHTML = '<div class="set-box" role="dialog" aria-modal="true" aria-labelledby="stTitle"><div class="set-head"><div><h2 id="stTitle">Status sistem</h2><p id="stSub"></p></div><button type="button" class="menu-close" id="stClose" aria-label="Tutup">&times;</button></div><div class="set-body" id="stBody"></div></div>';
+    document.body.appendChild(st);
+    function fillStatus() {
+      var c = checks(); $('stSub').textContent = TXT[overall()] + ' · diperbarui ' + new Date().toLocaleTimeString('id-ID', { hour12: false });
+      $('stBody').innerHTML = '<section class="set-sec">' + c.map(function (r) { return '<div class="st-row ' + r[0] + '"><i></i><div><b>' + r[1] + '</b><small>' + esc(r[2]) + '</small></div></div>'; }).join('') +
+        '</section><div class="ab-actions"><button type="button" class="set-btn primary" id="stCopy">Salin laporan diagnosis</button><button type="button" class="set-btn" id="stRef">Periksa ulang</button></div>';
+      $('stRef').onclick = fillStatus; $('stCopy').onclick = function () {
+        var t = ['GALTECH ' + VER + ' - laporan diagnosis ' + new Date().toLocaleString('id-ID'), navigator.userAgent, ''].concat(checks().map(function (r) { return '[' + r[0].toUpperCase() + '] ' + r[1] + ': ' + r[2]; }), ERR.length ? ['', 'Kesalahan terbaru:'].concat(ERR) : []).join('\n');
+        if (navigator.clipboard) navigator.clipboard.writeText(t).then(function () { toast('Laporan diagnosis disalin.'); }, function () { dl('galtech-diagnosis.txt', 'text/plain', t); }); else dl('galtech-diagnosis.txt', 'text/plain', t);
+      };
+    }
+    var stTimer = null;
+    function openStatus() { document.body.classList.remove('menu-open'); st.hidden = false; fillStatus(); clearInterval(stTimer); stTimer = setInterval(fillStatus, 5000); $('stClose').focus(); }
+    function closeStatus() { st.hidden = true; clearInterval(stTimer); }
+    $('stClose').onclick = closeStatus; st.addEventListener('click', function (e) { if (e.target === st) closeStatus(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !st.hidden) closeStatus(); });
+
+    // ----- Ekspor & laporan -----
+    function exportCSV() {
+      var ev = []; try { ev = JSON.parse(localStorage.getItem('galtech_events') || '[]'); } catch (e) {}
+      if (!ev.length) { toast('Belum ada log kejadian untuk diekspor.'); return; }
+      var rows = ['Waktu,Tipe,Keterangan'].concat(ev.map(function (x) { return [new Date(x.t).toISOString(), x.type, '"' + String(x.text).replace(/"/g, '""') + '"'].join(','); }));
+      dl('galtech-log-' + new Date().toISOString().slice(0, 10) + '.csv', 'text/csv;charset=utf-8', '\ufeff' + rows.join('\r\n')); toast('Log kejadian diekspor (' + ev.length + ' baris).');
+    }
+    function report() {
+      var ev = []; try { ev = JSON.parse(localStorage.getItem('galtech_events') || '[]'); } catch (e) {}
+      var g = function (id) { var x = $(id); return x ? x.textContent.trim() : '-'; }, lamps = typeof lampStates !== 'undefined' ? lampStates.filter(Boolean).length + ' dari ' + lampStates.length + ' menyala' : '-';
+      var rows = [['Tegangan baterai', g('heroVolt')], ['Persen baterai', g('heroPct')], ['Status sistem', g('heroTitle')], ['Lampu', lamps], ['Kondisi sistem', TXT[overall()]]];
+      checks().forEach(function (r) { rows.push([r[1], r[2]]); });
+      var h = '<!doctype html><html lang="id"><meta charset="utf-8"><title>Laporan GALTECH</title><style>body{font:14px/1.5 system-ui,sans-serif;max-width:760px;margin:30px auto;padding:0 18px;color:#111}h1{margin:0}small{color:#666}table{width:100%;border-collapse:collapse;margin:16px 0}td,th{padding:8px 10px;border-bottom:1px solid #ddd;text-align:left;vertical-align:top}th{width:34%;color:#444}button{padding:9px 16px;font-weight:700;border-radius:8px;border:0;background:#0ea5e9;color:#fff;cursor:pointer}@media print{button{display:none}}</style>' +
+        '<h1>Laporan GALTECH ' + VER + '</h1><small>' + new Date().toLocaleString('id-ID') + '</small><p><button onclick="print()">Cetak / Simpan PDF</button></p><h3>Ringkasan</h3><table>' + rows.map(function (r) { return '<tr><th>' + esc(r[0]) + '</th><td>' + esc(r[1]) + '</td></tr>'; }).join('') + '</table><h3>Kejadian terbaru</h3><table>' +
+        (ev.slice(0, 25).map(function (x) { return '<tr><th>' + new Date(x.t).toLocaleTimeString('id-ID', { hour12: false }) + '</th><td>' + esc(x.text) + '</td></tr>'; }).join('') || '<tr><td>Belum ada kejadian.</td></tr>') + '</table><small>Data cuaca: Open-Meteo.com (CC BY 4.0).</small></html>';
+      var u = URL.createObjectURL(new Blob([h], { type: 'text/html' })), w = window.open(u, '_blank'); if (!w) dl('laporan-galtech.html', 'text/html', h);
+    }
+    function wipe() { if (!confirm('Hapus semua data lokal GALTECH di perangkat ini (pengaturan, log, kunci)? Halaman akan dimuat ulang.')) return; try { Object.keys(localStorage).filter(function (k) { return k.indexOf('galtech') === 0; }).forEach(function (k) { localStorage.removeItem(k); }); sessionStorage.clear(); } catch (e) {} location.reload(); }
+
+    // ----- Kunci PIN untuk kontrol lampu -----
+    function sha(t) { var enc = new TextEncoder().encode(t + ':galtech'); return window.crypto && crypto.subtle ? crypto.subtle.digest('SHA-256', enc).then(function (b) { return Array.prototype.map.call(new Uint8Array(b), function (x) { return ('0' + x.toString(16)).slice(-2); }).join(''); }) : Promise.resolve(btoa(t + ':galtech')); }
+    function pinDialog(title, sub, cb) {
+      var m = el('div', 'set-modal'); m.innerHTML = '<div class="set-box" style="width:min(340px,100%)" role="dialog" aria-modal="true"><div class="set-head"><div><h2>' + title + '</h2><p>' + sub + '</p></div><button type="button" class="menu-close" aria-label="Batal">&times;</button></div><div class="set-body"><input class="pin-in" type="password" inputmode="numeric" pattern="[0-9]*" maxlength="4" autocomplete="off" aria-label="PIN 4 digit" placeholder="••••"><p class="pin-err" role="alert"></p></div></div>';
+      document.body.appendChild(m); var inp = m.querySelector('input'), er = m.querySelector('.pin-err'); function close() { m.remove(); }
+      m.querySelector('.menu-close').onclick = close; m.addEventListener('click', function (e) { if (e.target === m) close(); });
+      inp.addEventListener('input', function () { inp.value = inp.value.replace(/\D/g, ''); er.textContent = ''; if (inp.value.length === 4) cb(inp.value, close, function (t) { er.textContent = t; inp.value = ''; }); }); setTimeout(function () { inp.focus(); }, 50);
+    }
+    var unlockUntil = 0;
+    function pinStored() { try { return localStorage.getItem('galtech_pin'); } catch (e) { return null; } }
+    function guard(fn) {
+      if (!pinStored() || Date.now() < unlockUntil) { fn(); return; }
+      pinDialog('Kontrol terkunci', 'Masukkan PIN 4 digit', function (v, close, err) { sha(v).then(function (h) { if (h === pinStored()) { unlockUntil = Date.now() + 10 * 60000; close(); fn(); } else err('PIN salah'); }); });
+    }
+    if (typeof toggleLamp === 'function') { var tl = toggleLamp; window.toggleLamp = function (i) { guard(function () { tl(i); }); }; }
+    function pinStat() { var s = $('pinStat'); if (s) s.textContent = pinStored() ? 'Aktif: saklar lampu meminta PIN (terbuka 10 menit setelah benar).' : 'Belum diatur. Siapa pun yang membuka halaman bisa menyalakan lampu.'; }
+    var rs = $('setReset'); if (rs) {
+      var sec = el('section', 'set-sec', '<h3>Keamanan &amp; data</h3><div class="set-row"><div><b>Kunci kontrol lampu (PIN)</b><small id="pinStat"></small></div><div class="set-seg"><button type="button" class="set-btn" id="pinSet">Atur PIN</button><button type="button" class="set-btn danger" id="pinDel">Hapus</button></div></div>' +
+        '<div class="set-row"><div><b>Ekspor &amp; laporan</b><small>Unduh log kejadian (CSV) atau cetak laporan ringkas.</small></div><div class="set-seg"><button type="button" class="set-btn" id="dtCsv">CSV</button><button type="button" class="set-btn" id="dtRep">Laporan</button></div></div>');
+      rs.parentNode.parentNode.insertBefore(sec, rs.parentNode); pinStat();
+      $('pinSet').onclick = function () { var go2 = function () { pinDialog('PIN baru', '4 digit angka', function (a, c1) { c1(); pinDialog('Ulangi PIN', 'Konfirmasi PIN yang sama', function (b, c2, err) { if (a !== b) { err('PIN tidak sama'); return; } sha(a).then(function (h) { try { localStorage.setItem('galtech_pin', h); } catch (e) {} c2(); pinStat(); toast('PIN kontrol diaktifkan.'); }); }); }); };
+        if (pinStored()) pinDialog('PIN saat ini', 'Masukkan PIN lama', function (v, c, err) { sha(v).then(function (h) { if (h === pinStored()) { c(); go2(); } else err('PIN salah'); }); }); else go2(); };
+      $('pinDel').onclick = function () { if (!pinStored()) return; pinDialog('Hapus PIN', 'Masukkan PIN saat ini', function (v, c, err) { sha(v).then(function (h) { if (h === pinStored()) { try { localStorage.removeItem('galtech_pin'); } catch (e) {} c(); pinStat(); toast('PIN dihapus.'); } else err('PIN salah'); }); }); };
+      $('dtCsv').onclick = exportCSV; $('dtRep').onclick = report;
+    }
+
+    // ----- Footer, tautan lompat, dan lencana status -----
+    var box = document.querySelector('body > .max-w-7xl.z-10');
+    if (box) {
+      box.id = box.id || 'mainContent'; box.setAttribute('role', 'main'); var sk = el('a', 'skip-link', 'Lewati ke konten utama'); sk.href = '#' + box.id; document.body.insertBefore(sk, document.body.firstChild);
+      var f = el('footer', 'ent-foot'); f.setAttribute('aria-label', 'Informasi sistem');
+      f.innerHTML = '<div class="ent-grid"><div class="ent-brand"><div class="ent-logo">GT</div><div><b>GALTECH Smart Energy</b><p>Platform pemantauan energi surya dan rumah pintar real-time berbasis IoT.</p></div></div>' +
+        '<div class="ent-col"><h5>Halaman</h5><button data-g="home">Beranda</button><button data-g="energy">Energi</button><button data-g="lamp">Kontrol lampu</button><button data-g="history">Riwayat</button></div>' +
+        '<div class="ent-col"><h5>Sumber daya</h5><button id="ftAbout">Tentang proyek</button><button id="ftStatus">Status sistem</button><button id="ftSet">Pengaturan</button></div>' +
+        '<div class="ent-col"><h5>Data</h5><button id="ftCsv">Ekspor log (CSV)</button><button id="ftRep">Laporan ringkas</button><button id="ftWipe">Hapus data lokal</button></div></div>' +
+        '<div class="ent-bar"><span>&copy; ' + new Date().getFullYear() + ' GALTECH &middot; ' + VER + ' &middot; Data cuaca oleh <a href="https://open-meteo.com/" target="_blank" rel="noopener" style="text-decoration:underline">Open-Meteo.com</a> (CC BY 4.0)</span><button type="button" class="ent-chip" id="ftChip"><i></i><span id="ftChipTxt">Memeriksa...</span></button></div>';
+      box.appendChild(f);
+      f.querySelectorAll('[data-g]').forEach(function (b) { b.onclick = function () { go(b.dataset.g); window.scrollTo({ top: 0, behavior: 'smooth' }); }; });
+      $('ftAbout').onclick = function () { var a = $('openAbout'); if (a) a.click(); }; $('ftSet').onclick = function () { var a = $('openSettings'); if (a) a.click(); };
+      $('ftStatus').onclick = openStatus; $('ftChip').onclick = openStatus; $('ftCsv').onclick = exportCSV; $('ftRep').onclick = report; $('ftWipe').onclick = wipe;
+      var chip = function () { var o = overall(), c = $('ftChip'); c.className = 'ent-chip ' + (o === 'ok' ? '' : o); $('ftChipTxt').textContent = TXT[o]; };
+      chip(); setInterval(chip, 5000);
+    }
+    var nav = document.querySelector('.sidebar .sb-nav');
+    if (nav) { var a = el('a', 'nav-link', '<span class="nav-dot"></span>Status sistem'); a.href = '#'; a.onclick = function (e) { e.preventDefault(); openStatus(); }; nav.appendChild(a); }
+  })();
+  </script>
+  <script>
+  /* Polesan interaksi: bilah gulir, sorot kursor, angka bergerak halus, muncul saat masuk layar, getaran halus di HP */
+  (function () {
+    function $(id) { return document.getElementById(id); }
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    // Bilah kemajuan gulir
+    var bar = document.createElement('div'); bar.className = 'scroll-bar'; document.body.appendChild(bar);
+    var tk = false; function prog() { tk = false; var h = document.documentElement.scrollHeight - innerHeight; bar.style.transform = 'scaleX(' + (h > 0 ? Math.min(1, scrollY / h) : 0) + ')'; }
+    addEventListener('scroll', function () { if (!tk) { tk = true; requestAnimationFrame(prog); } }, { passive: true }); prog();
+
+    // Sorot cahaya mengikuti kursor
+    if (matchMedia('(hover: hover) and (pointer: fine)').matches) {
+      var pt = null, raf = 0;
+      document.addEventListener('pointermove', function (e) {
+        var p = e.target.closest && e.target.closest('.hud-panel'); if (!p) return; pt = [p, e.clientX, e.clientY];
+        if (!raf) raf = requestAnimationFrame(function () { raf = 0; var r = pt[0].getBoundingClientRect(); pt[0].style.setProperty('--mx', (pt[1] - r.left) + 'px'); pt[0].style.setProperty('--my', (pt[2] - r.top) + 'px'); });
+      }, { passive: true });
+    }
+
+    // Angka berubah dengan gerak halus (tegangan dan persen baterai)
+    function tween(id, maxJump) {
+      var e = $(id); if (!e || reduce) return; var mine = null, shown = null, raf = 0;
+      new MutationObserver(function () {
+        var t = e.textContent; if (t === mine) return; var m = t.match(/-?\d+(?:[.,]\d+)?/); cancelAnimationFrame(raf);
+        if (!m) { shown = null; return; }
+        var to = parseFloat(m[0].replace(',', '.')), dec = (m[0].split(/[.,]/)[1] || '').length, pre = t.slice(0, m.index), suf = t.slice(m.index + m[0].length), from = shown; shown = to;
+        if (from === null || from === to || Math.abs(to - from) > maxJump) { mine = null; return; }
+        var t0 = performance.now(); (function step(now) {
+          var k = Math.min(1, (now - t0) / 450), v = from + (to - from) * (1 - Math.pow(1 - k, 3));
+          if (k < 1) { mine = pre + v.toFixed(dec) + suf; e.textContent = mine; raf = requestAnimationFrame(step); } else { mine = t; e.textContent = t; }
+        })(t0);
+      }).observe(e, { childList: true, characterData: true, subtree: true });
+    }
+    tween('heroVolt', 30); tween('heroPct', 100);
+
+    // Panel muncul halus saat pertama kali terlihat (dengan pengaman bila pengamat gagal)
+    if ('IntersectionObserver' in window && !reduce) {
+      var items = Array.prototype.slice.call(document.querySelectorAll('.hud-panel[data-pane], [data-pane] > .hud-panel')).filter(function (n) { return !n.closest('.sidebar') && n.id !== 'sec-sky'; });
+      var io = new IntersectionObserver(function (es) { es.forEach(function (x) { if (x.isIntersecting) { x.target.classList.add('rv-in'); io.unobserve(x.target); } }); }, { threshold: 0.06 });
+      items.forEach(function (n) { n.classList.add('rv'); io.observe(n); });
+      setTimeout(function () { items.forEach(function (n) { n.classList.add('rv-in'); }); }, 3000);
+    }
+
+    // Getaran halus saat menekan tombol (HP yang mendukung)
+    if (navigator.vibrate && !reduce) document.addEventListener('pointerdown', function (e) { if (e.pointerType === 'touch' && e.target.closest && e.target.closest('button, .nav-link, .set-sw')) navigator.vibrate(8); }, { passive: true });
+  })();
+  </script>
+  <script>
+  /* Latar warna bergerak untuk efek Liquid Glass */
+  (function () {
+    if (document.querySelector('.lg-bg')) return;
+    var b = document.createElement('div'); b.className = 'lg-bg'; b.setAttribute('aria-hidden', 'true'); b.innerHTML = '<i></i><i></i><i></i><i></i>';
+    document.body.insertBefore(b, document.body.firstChild);
   })();
   </script>
 </body>
