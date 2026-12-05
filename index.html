@@ -62,9 +62,9 @@
   <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Orbitron:wght@600;700;800&family=VT323&display=swap" rel="stylesheet">
 
   <!-- Tailwind CSS, MQTT.js & Chart.js CDN -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
-  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://unpkg.com/mqtt@5.14.1/dist/mqtt.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.0/dist/chart.umd.min.js"></script>
 
   <script>
     tailwind.config = {
@@ -7665,7 +7665,7 @@ async function pickGroqModel() {
 
     function build() {
       var portrait = innerHeight > innerWidth * 1.1, key = portrait ? 'p' : 'l'; if (key === mode) return; mode = key;
-      var W = portrait ? 900 : 1600, H = portrait ? 1500 : 1000, s = Math.min(W, H) / 1000, R = rng(portrait ? 11 : 5), paths = [], i, j;
+      var W = portrait ? 900 : 1600, H = portrait ? 1500 : 1000, s = portrait ? 1.35 : 1, R = rng(portrait ? 11 : 5), paths = [], i, j;
       var traces = '', step = 50;
       // Jalur sirkuit: berjalan lurus dan berbelok 45 derajat, berakhir di bantalan (via)
       for (i = 0; i < (portrait ? 34 : 44); i++) {
@@ -7692,6 +7692,28 @@ async function pickGroqModel() {
     function sync() { var sv = host.querySelector('svg'); if (!sv || !sv.pauseAnimations) return; if (document.body.classList.contains('scene-calm')) sv.pauseAnimations(); else sv.unpauseAnimations(); tr = pt = null; }
     new MutationObserver(sync).observe(document.body, { attributes: true, attributeFilter: ['class'] });
     var rt; addEventListener('resize', function () { clearTimeout(rt); rt = setTimeout(build, 300); }); build();
+  })();
+  </script>
+  <script>
+  /* Halaman "Privasi & lisensi": transparansi data dan lisensi pihak ketiga (yang biasa diperiksa saat uji tuntas) */
+  (function () {
+    var col = document.getElementById('ftStatus'); if (!col || document.getElementById('privModal')) return;
+    var m = document.createElement('div'); m.className = 'set-modal'; m.id = 'privModal'; m.hidden = true;
+    m.innerHTML = '<div class="set-box" role="dialog" aria-modal="true" aria-labelledby="pvTitle"><div class="set-head"><div><h2 id="pvTitle">Privasi, data &amp; lisensi</h2><p>Apa yang disimpan, dikirim, dan dipakai oleh GALTECH</p></div><button type="button" class="menu-close" id="pvClose" aria-label="Tutup">&times;</button></div><div class="set-body">' +
+      '<section class="set-sec"><h3>Disimpan di perangkat Anda</h3><div class="ab-card">Pengaturan tampilan, log kejadian, jadwal timer, kalibrasi, hash PIN, dan kunci API opsional disimpan di penyimpanan lokal browser. Kunci API dan PIN tidak pernah dikirim ke broker. Hapus semuanya kapan saja lewat footer: <b style="display:inline">Hapus data lokal</b>.</div></section>' +
+      '<section class="set-sec"><h3>Dikirim ke layanan lain</h3><div class="ab-grid">' +
+      '<div class="ab-card"><b>Broker MQTT</b>Telemetri, status dan perintah lampu, daftar perangkat online, pengaturan yang disinkronkan, dan aksi Mimo.</div>' +
+      '<div class="ab-card"><b>Open-Meteo</b>Koordinat lokasi cuaca yang Anda pilih, untuk mengambil data cuaca. Tanpa akun.</div>' +
+      '<div class="ab-card"><b>Google Weather (opsional)</b>Hanya bila Anda mengisi kunci API. Mengirim koordinat lokasi.</div>' +
+      '<div class="ab-card"><b>Asisten AI (opsional)</b>Pertanyaan Anda dikirim ke penyedia yang dipilih (Anthropic, Groq, atau pollinations.ai) hanya saat fitur dipakai.</div>' +
+      '<div class="ab-card"><b>CDN dan font</b>Tailwind, MQTT.js, Chart.js, dan Google Fonts dimuat dari server mereka, sehingga alamat IP Anda terlihat oleh penyedia tersebut.</div></div>' +
+      '<div class="ab-card" style="margin-top:8px">GALTECH tidak memasang pelacak iklan atau alat analitik.</div></section>' +
+      '<section class="set-sec"><h3>Lisensi perangkat lunak pihak ketiga</h3><div class="ab-chips"><span>Tailwind CSS 3.4 · MIT</span><span>MQTT.js 5 · MIT</span><span>Chart.js 4 · MIT</span><span>Open-Meteo · CC BY 4.0</span><span>JetBrains Mono · OFL</span><span>Plus Jakarta Sans · OFL</span><span>Orbitron · OFL</span><span>VT323 · OFL</span></div></section></div></div>';
+    document.body.appendChild(m);
+    function close() { m.hidden = true; } function open() { m.hidden = false; document.getElementById('pvClose').focus(); }
+    var b = document.createElement('button'); b.id = 'ftPriv'; b.textContent = 'Privasi & lisensi'; b.onclick = open; col.after(b);
+    document.getElementById('pvClose').onclick = close; m.addEventListener('click', function (e) { if (e.target === m) close(); });
+    document.addEventListener('keydown', function (e) { if (e.key === 'Escape' && !m.hidden) close(); });
   })();
   </script>
 </body>
