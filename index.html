@@ -1850,6 +1850,15 @@
     .mc-flag { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; font-size: 11px; font-weight: 800; }
     .mc-flag.ok { color: #04281b; background: var(--c-green); } .mc-flag.bad { color: #fff; background: var(--c-red); }
     @media (max-width: 640px) { .mc-grid { grid-template-columns: 1fr; } }
+
+    /* ================= ISS LANGSUNG: peta titik malam-siang, jejak orbit, dan jadwal lewat ================= */
+    .iss-map { width: 100%; height: auto; display: block; border-radius: 16px; background: radial-gradient(120% 120% at 50% 40%, rgba(94,224,255,.07), rgba(0,0,0,.25)); border: 1px solid var(--lg-edge, var(--sub-border)); }
+    .iss-stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 8px; margin: 10px 0; }
+    .iss-stats div { padding: 9px 11px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid var(--lg-edge, var(--sub-border)); }
+    .iss-stats span { display: block; font-size: 10px; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--text-muted); }
+    .iss-stats b { font: 800 14px/1.3 ui-monospace, 'JetBrains Mono', monospace; color: var(--text-primary); font-variant-numeric: tabular-nums; }
+    .iss-pass { display: flex; justify-content: space-between; gap: 10px; padding: 8px 12px; border-radius: 12px; background: rgba(255,255,255,.05); border: 1px solid var(--lg-edge, var(--sub-border)); font-size: 12.5px; font-weight: 700; color: var(--text-primary); margin-bottom: 6px; }
+    .iss-pass small { display: block; font-weight: 600; color: var(--text-muted); } .iss-pass .vis { color: var(--c-green); } .iss-pass .dim { color: var(--text-muted); }
   </style>
   <script>
     try { if (sessionStorage.getItem('gt_intro')) document.documentElement.classList.add('no-intro'); else sessionStorage.setItem('gt_intro', '1'); } catch (e) {}
@@ -8291,6 +8300,105 @@ async function pickGroqModel() {
     var fs = $('ftStatus'); if (fs && !$('ftMc')) { var fb = el('button', '', 'Kontrol Misi'); fb.id = 'ftMc'; fb.onclick = open; fs.after(fb); }
     ['applyLanguage', 'toggleLanguage'].forEach(function (n) { if (typeof window[n] !== 'function') return; var o = window[n]; window[n] = function () { var r = o.apply(this, arguments); setTimeout(function () { if (!m.hidden) render(); }, 80); return r; }; });
     window.galtechMissionControl = open;
+  })();
+  </script>
+  <script>
+  /* ISS langsung di Kontrol Misi: peta titik siang-malam, jejak orbit, lingkaran jangkauan, dan jadwal ISS lewat di atas lokasi Anda (dihitung lokal dari model orbit) */
+  (function () {
+    function $(id) { return document.getElementById(id); }
+    function EN() { return typeof currentLang !== 'undefined' && currentLang === 'en'; }
+    function L(a, b) { return EN() ? b : a; }
+    function loc() { return EN() ? 'en-US' : 'id-ID'; }
+    function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+    var D = Math.PI / 180, RE = 6371, API = 'https://api.wheretheiss.at/v1/satellites/25544';
+
+    // ----- Peta daratan kasar (poligon sederhana, digambar sebagai titik-titik agar rapi) -----
+    var LAND = [
+      [[-168,65],[-160,70],[-141,70],[-125,70],[-95,70],[-82,68],[-78,62],[-64,60],[-56,52],[-66,45],[-70,42],[-76,35],[-81,31],[-80,26],[-84,30],[-90,29],[-97,27],[-97,22],[-92,18],[-87,21],[-88,16],[-83,10],[-79,8],[-86,12],[-93,16],[-105,20],[-110,24],[-114,31],[-117,32],[-121,35],[-124,40],[-124,47],[-130,54],[-140,60],[-150,60],[-158,57],[-166,60]],
+      [[-80,9],[-72,12],[-62,11],[-52,5],[-50,0],[-35,-5],[-35,-9],[-39,-15],[-41,-22],[-48,-26],[-53,-34],[-58,-38],[-65,-41],[-66,-47],[-69,-52],[-72,-54],[-75,-48],[-73,-40],[-71,-30],[-70,-18],[-76,-14],[-81,-5],[-80,0],[-77,4]],
+      [[-73,78],[-60,82],[-30,83],[-20,76],[-22,70],[-40,65],[-50,62],[-55,68],[-68,76]],
+      [[-9,37],[-9,43],[-2,44],[-4,48],[2,51],[8,54],[10,58],[5,62],[15,69],[28,71],[40,67],[60,69],[70,73],[100,77],[115,73],[140,72],[160,70],[180,68],[180,65],[170,60],[163,58],[155,59],[156,51],[142,53],[140,46],[131,43],[129,35],[126,35],[121,31],[122,25],[117,23],[110,20],[108,16],[109,11],[105,9],[103,2],[100,7],[98,15],[94,17],[92,22],[87,21],[80,15],[77,8],[73,17],[72,22],[67,25],[58,25],[56,27],[50,30],[48,29],[56,23],[59,22],[52,16],[43,13],[39,22],[35,28],[34,31],[36,36],[30,36],[27,37],[26,40],[23,40],[23,36],[20,39],[19,41],[13,45],[16,40],[8,44],[3,43],[-1,38]],
+      [[-17,21],[-17,14],[-12,7],[-8,4],[5,5],[9,4],[9,-1],[13,-6],[12,-16],[15,-27],[18,-34],[25,-34],[32,-28],[35,-22],[40,-15],[40,-10],[40,-3],[51,12],[43,12],[39,16],[35,26],[32,30],[25,32],[10,37],[0,36],[-6,35],[-10,30],[-13,27]],
+      [[114,-22],[114,-34],[124,-34],[135,-35],[141,-38],[150,-38],[153,-28],[146,-19],[142,-11],[136,-12],[130,-12],[125,-14],[122,-18]],
+      [[95,5],[98,4],[104,-2],[106,-6],[102,-5],[97,0],[95,3]], [[105.5,-6],[114.5,-7.5],[114,-8.7],[106,-7.5]], [[109,2],[117,7],[119,1],[116,-4],[110,-3]], [[119,0],[125,1],[121,-1],[123,-5],[120,-5]],
+      [[131,-1],[141,-3],[150,-10],[140,-9],[134,-4]], [[130,31],[135,34],[140,35],[142,40],[141,45],[138,38]], [[-5,50],[1,51],[-2,57],[-5,58],[-6,54]], [[44,-25],[47,-25],[50,-15],[49,-12],[44,-17]],
+      [[172,-41],[175,-37],[178,-38],[171,-46],[167,-46]], [[120,18],[122,18],[125,10],[126,7],[122,7],[120,14]], [[-180,-72],[-180,-85],[180,-85],[180,-72],[100,-67],[60,-68],[20,-70],[-30,-72],[-60,-68],[-90,-72],[-140,-76]]
+    ];
+    function inPoly(x, y, p) { var c = false, i, j; for (i = 0, j = p.length - 1; i < p.length; j = i++) { if (((p[i][1] > y) !== (p[j][1] > y)) && (x < (p[j][0] - p[i][0]) * (y - p[i][1]) / (p[j][1] - p[i][1]) + p[i][0])) c = !c; } return c; }
+    var DOTS = null;
+    function dots() { if (DOTS) return DOTS; DOTS = []; for (var la = 86; la >= -86; la -= 2) for (var lo = -180; lo < 180; lo += 2) { var land = LAND.some(function (p) { return inPoly(lo, la, p); }); DOTS.push([lo, la, land]); } return DOTS; }
+
+    // ----- Model orbit lingkaran (inklinasi, gerak rata-rata dari TLE) -----
+    var S = { pos: null, prev: null, tle: null, model: null, trail: [], err: null, passes: [], lastFetch: 0 };
+    function buildModel() {
+      if (!S.pos) return; var inc = (S.tle ? S.tle.inc : 51.64) * D, n = (S.tle ? S.tle.mm : 15.52) * 2 * Math.PI / 86400, p = S.pos, pv = S.prev || p, asc = p.lat >= pv.lat;
+      var sv = Math.max(-1, Math.min(1, Math.sin(p.lat * D) / Math.sin(inc))), u0 = asc ? Math.asin(sv) : Math.PI - Math.asin(sv), lonI = Math.atan2(Math.cos(inc) * Math.sin(u0), Math.cos(u0));
+      S.model = { inc: inc, n: n, u0: u0, om0: p.lon * D - lonI, t0: p.t };
+    }
+    function predict(t) {
+      var m = S.model, dt = (t - m.t0) / 1000, u = m.u0 + m.n * dt, lat = Math.asin(Math.sin(m.inc) * Math.sin(u)), om = m.om0 + (-5.79e-7 - 7.2921e-5) * dt, lon = om + Math.atan2(Math.cos(m.inc) * Math.sin(u), Math.cos(u));
+      lon = ((lon / D + 540) % 360) - 180; return { lat: lat / D, lon: lon };
+    }
+    function sunAt(t) { var sl = S.pos && S.pos.solar ? S.pos.solar : null; if (!sl) { var d = new Date(t), doy = (Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()) - Date.UTC(d.getUTCFullYear(), 0, 0)) / 864e5; var dec = -23.44 * Math.cos(2 * Math.PI / 365 * (doy + 10)); return { lat: dec, lon: -((d.getUTCHours() + d.getUTCMinutes() / 60 - 12) * 15) }; } return { lat: sl.lat, lon: sl.lon - (t - S.pos.t) / 3600000 * 15 }; }
+    function sunElev(lat, lon, s) { return Math.asin(Math.sin(lat * D) * Math.sin(s.lat * D) + Math.cos(lat * D) * Math.cos(s.lat * D) * Math.cos((lon - s.lon) * D)) / D; }
+    function ang(a, b) { var c = Math.sin(a.lat * D) * Math.sin(b.lat * D) + Math.cos(a.lat * D) * Math.cos(b.lat * D) * Math.cos((a.lon - b.lon) * D); return Math.acos(Math.max(-1, Math.min(1, c))); }
+    function elevation(psi, h) { return Math.atan2(Math.cos(psi) - RE / (RE + h), Math.sin(psi)) / D; }
+    function me() { return { lat: typeof wxCfg !== 'undefined' ? wxCfg.lat : -6.2, lon: typeof wxCfg !== 'undefined' ? wxCfg.lon : 106.82 }; }
+
+    function computePasses() {
+      if (!S.model) return []; var u = me(), h = S.pos.alt || 420, now = S.pos.t, out = [], cur = null, t, step = 15000, lit = Math.acos(RE / (RE + h)) / D;
+      for (t = now; t < now + 24 * 3600000; t += step) {
+        var g = predict(t), e = elevation(ang(g, u), h);
+        if (e > 10) { if (!cur) cur = { start: t, max: e, sun: sunAt(t) }; cur.max = Math.max(cur.max, e); cur.end = t; if (e === cur.max) cur.mid = t; }
+        else if (cur) { var sm = sunAt(cur.mid || cur.start), g2 = predict(cur.mid || cur.start); cur.vis = sunElev(u.lat, u.lon, sm) < -6 && sunElev(g2.lat, g2.lon, sm) > -lit; out.push(cur); cur = null; if (out.length >= 12) break; }
+      }
+      return out;
+    }
+
+    // ----- Gambar peta -----
+    function draw(cv) {
+      if (!cv || !S.pos) return; var x = cv.getContext('2d'), W = cv.width, H = cv.height, sx = function (lo) { return (lo + 180) / 360 * W; }, sy = function (la) { return (90 - la) / 180 * H; }, now = Date.now() + (S.pos.t - S.pos.fetched), sun = sunAt(now);
+      x.clearRect(0, 0, W, H); var ds = dots(), i;
+      for (i = 0; i < ds.length; i++) { var d = ds[i], el = sunElev(d[1], d[0], sun), k = Math.max(0, Math.min(1, (el + 6) / 18)), a = d[2] ? .1 + .8 * k : .03 + .05 * k; x.fillStyle = d[2] ? 'rgba(94,224,255,' + a.toFixed(3) + ')' : 'rgba(150,190,255,' + a.toFixed(3) + ')'; x.fillRect(sx(d[0]) - 1.2, sy(d[1]) - 1.2, d[2] ? 2.4 : 1.4, d[2] ? 2.4 : 1.4); }
+      function line(from, to, col, dash) { x.strokeStyle = col; x.lineWidth = 1.6; x.setLineDash(dash || []); x.beginPath(); var prev = null; for (var t = from; t <= to; t += 60000) { var g = predict(t), px = sx(g.lon), py = sy(g.lat); if (!prev || Math.abs(g.lon - prev.lon) > 180) x.moveTo(px, py); else x.lineTo(px, py); prev = g; } x.stroke(); x.setLineDash([]); }
+      line(now - 45 * 60000, now, 'rgba(94,224,255,.9)'); line(now, now + 95 * 60000, 'rgba(255,255,255,.55)', [4, 5]);
+      var p = predict(now), fp = (S.pos.footprint || 4500) / 2 / RE, ring = []; for (i = 0; i <= 72; i++) { var b = i / 72 * 2 * Math.PI, la = Math.asin(Math.sin(p.lat * D) * Math.cos(fp) + Math.cos(p.lat * D) * Math.sin(fp) * Math.cos(b)), lo = p.lon * D + Math.atan2(Math.sin(b) * Math.sin(fp) * Math.cos(p.lat * D), Math.cos(fp) - Math.sin(p.lat * D) * Math.sin(la)); ring.push([((lo / D + 540) % 360) - 180, la / D]); }
+      x.strokeStyle = 'rgba(251,191,36,.7)'; x.lineWidth = 1.2; x.beginPath(); ring.forEach(function (q, j) { var px = sx(q[0]), py = sy(q[1]); if (j === 0 || Math.abs(q[0] - ring[j - 1][0]) > 180) x.moveTo(px, py); else x.lineTo(px, py); }); x.stroke();
+      var u = me(); x.fillStyle = '#4ade9b'; x.beginPath(); x.arc(sx(u.lon), sy(u.lat), 4, 0, 7); x.fill(); x.fillStyle = '#e8f1ff'; x.font = '600 12px system-ui'; x.fillText(L('Anda', 'You'), sx(u.lon) + 8, sy(u.lat) + 4);
+      var pulse = 6 + (Date.now() % 1500) / 1500 * 10; x.strokeStyle = 'rgba(251,191,36,' + (1 - (pulse - 6) / 10).toFixed(2) + ')'; x.lineWidth = 2; x.beginPath(); x.arc(sx(p.lon), sy(p.lat), pulse, 0, 7); x.stroke();
+      x.fillStyle = '#fbbf24'; x.beginPath(); x.arc(sx(p.lon), sy(p.lat), 5, 0, 7); x.fill(); x.fillStyle = '#fff'; x.fillText('ISS', sx(p.lon) + 9, sy(p.lat) - 8);
+    }
+
+    // ----- Ambil data -----
+    function fetchPos() {
+      var t = Math.floor(Date.now() / 1000), t1 = fetch(API + '/positions?timestamps=' + t + ',' + (t + 30)).then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); });
+      return t1.then(function (a) { var A = a[0], B = a[1] || a[0]; S.prev = { lat: A.latitude, lon: A.longitude }; S.pos = { lat: A.latitude, lon: A.longitude, t: A.timestamp * 1000, fetched: Date.now(), alt: A.altitude, vel: A.velocity, vis: A.visibility, footprint: A.footprint, solar: A.solar_lat != null ? { lat: A.solar_lat, lon: A.solar_lon } : null }; S.pos.lat2 = B.latitude; if (B.latitude < A.latitude) { S.prev = { lat: A.latitude + (A.latitude - B.latitude), lon: A.longitude }; } else { S.prev = { lat: A.latitude - (B.latitude - A.latitude), lon: A.longitude }; } S.err = null; buildModel(); S.passes = computePasses(); });
+    }
+    function fetchTle() { if (S.tle) return Promise.resolve(); return fetch(API + '/tles').then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); }).then(function (j) { var l2 = String(j.line2 || ''), inc = parseFloat(l2.slice(8, 16)), mm = parseFloat(l2.slice(52, 63)); if (inc > 0 && mm > 10) S.tle = { inc: inc, mm: mm }; }).catch(function () {}); }
+
+    function fmtT(t) { return new Date(t).toLocaleTimeString(loc(), { hour: '2-digit', minute: '2-digit' }); }
+    function fillText() {
+      var b = $('issBody'); if (!b) return;
+      if (!S.pos) { b.querySelector('.iss-msg').innerHTML = S.err ? L('Tidak dapat menghubungi layanan ISS (' + esc(S.err) + '). Periksa koneksi lalu coba lagi.', 'Could not reach the ISS service (' + esc(S.err) + '). Check your connection and try again.') + ' <button type="button" class="set-btn" id="issRetry">' + L('Coba lagi', 'Try again') + '</button>' : L('Mengunci posisi ISS...', 'Locking onto the ISS...'); var rb = $('issRetry'); if (rb) rb.onclick = start; return; }
+      var now = Date.now() + (S.pos.t - S.pos.fetched), p = predict(now), u = me(), dist = ang(p, u) * RE, above = elevation(ang(p, u), S.pos.alt || 420) > 0, VIS = { daylight: L('Siang', 'Daylight'), visible: L('Terlihat', 'Visible'), eclipsed: L('Gerhana (di bayangan Bumi)', 'Eclipsed (in Earth\'s shadow)') };
+      b.querySelector('.iss-msg').textContent = above ? L('ISS sedang di atas cakrawala Anda!', 'The ISS is above your horizon right now!') : L('ISS ada ' + Math.round(dist).toLocaleString(loc()) + ' km dari Anda.', 'The ISS is ' + Math.round(dist).toLocaleString(loc()) + ' km from you.');
+      $('issStats').innerHTML = [[L('Lintang / bujur', 'Lat / lon'), p.lat.toFixed(2) + '°, ' + p.lon.toFixed(2) + '°'], [L('Ketinggian', 'Altitude'), Math.round(S.pos.alt) + ' km'], [L('Kecepatan', 'Speed'), Math.round(S.pos.vel).toLocaleString(loc()) + ' km/h'], [L('Kondisi', 'Status'), VIS[S.pos.vis] || S.pos.vis], [L('Jarak dari Anda', 'Distance to you'), Math.round(dist).toLocaleString(loc()) + ' km']].map(function (r) { return '<div><span>' + r[0] + '</span><b>' + r[1] + '</b></div>'; }).join('');
+      var shown = S.passes.filter(function (x) { return x.vis; }).slice(0, 3), note = '';
+      if (!shown.length) { shown = S.passes.slice(0, 3); note = L('Tidak ada lintasan yang terlihat mata dalam 24 jam; ini lintasan di atas cakrawala (terlalu terang atau tanpa sinar Matahari).', 'No naked-eye passes in the next 24 hours; these are passes above the horizon (too bright or unlit).'); }
+      $('issPass').innerHTML = (shown.length ? shown.map(function (x) { var mins = Math.max(1, Math.round((x.end - x.start) / 60000)); return '<div class="iss-pass"><div>' + fmtT(x.start) + ' – ' + fmtT(x.end) + '<small>' + L('Tertinggi ', 'Peak ') + Math.round(x.max) + '° · ' + mins + L(' menit', ' min') + '</small></div><div class="' + (x.vis ? 'vis' : 'dim') + '">' + (x.vis ? L('Terlihat', 'Visible') : L('Tidak terlihat', 'Not visible')) + '</div></div>'; }).join('') : '<p class="mc-sub">' + L('Tidak ada lintasan di atas lokasi Anda dalam 24 jam ke depan.', 'No passes over your location in the next 24 hours.') + '</p>') + (note ? '<p class="mc-sub">' + note + '</p>' : '') + '<p class="mc-sub">' + L('Jadwal dihitung lokal dengan model orbit sederhana; perkiraan akurat sekitar beberapa menit.', 'Schedule computed locally with a simple orbit model; accurate to within a few minutes.') + '</p>';
+    }
+    var timer = null, poll = null;
+    function start() {
+      S.err = null; fillText(); fetchTle().then(fetchPos).then(function () { fillText(); }).catch(function (e) { S.err = e.message; fillText(); });
+    }
+    function inject() {
+      var m = $('mcModal'); if (!m || $('issBody') || !$('mcApod')) return; var apodCard = $('mcApod').parentNode, card = document.createElement('div'); card.className = 'mc-card wide'; card.id = 'issCard';
+      card.innerHTML = '<h4>' + L('Stasiun Luar Angkasa Internasional (ISS) langsung', 'International Space Station (ISS) live') + '</h4><div id="issBody"><div class="mc-big iss-msg" style="font-size:15px">-</div><canvas class="iss-map" id="issMap" width="720" height="360" aria-label="' + esc(L('Peta posisi ISS dan area siang-malam', 'Map of the ISS position and day-night area')) + '"></canvas><div class="iss-stats" id="issStats"></div><h4 style="margin-top:6px">' + L('Jadwal ISS lewat di atas Anda (24 jam)', 'ISS passes over you (next 24 hours)') + '</h4><div id="issPass"></div><p class="mc-sub">' + L('Sumber: wheretheiss.at. Garis biru: jejak 45 menit terakhir; putus-putus: 95 menit ke depan; lingkaran kuning: area yang bisa melihat ISS.', 'Source: wheretheiss.at. Blue line: last 45 minutes; dashed: next 95 minutes; yellow circle: area that can see the ISS.') + '</p></div>';
+      apodCard.parentNode.insertBefore(card, apodCard); start();
+      clearInterval(timer); clearInterval(poll); timer = setInterval(function () { if (!$('issMap')) { clearInterval(timer); clearInterval(poll); return; } draw($('issMap')); fillText(); }, 1000); poll = setInterval(function () { if ($('issMap')) fetchPos().then(fillText).catch(function () {}); }, 20000);
+      setTimeout(function () { draw($('issMap')); }, 50);
+    }
+    var mm = $('mcModal'); if (mm) new MutationObserver(function () { if ($('mcApod') && !$('issBody')) inject(); }).observe(mm, { childList: true, subtree: true });
   })();
   </script>
   <script>
